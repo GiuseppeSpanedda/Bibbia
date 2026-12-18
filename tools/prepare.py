@@ -70,6 +70,7 @@ def main():
         for name in samples:
             shutil.copyfile(Path("tmp/provini") / name, VOICE / name)
     run("italian")
+    run("packs")
     print("Testo, modelli, licenze e quattordici provini pronti.")
 
 

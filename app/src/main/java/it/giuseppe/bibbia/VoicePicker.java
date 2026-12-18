@@ -1,5 +1,10 @@
 package it.giuseppe.bibbia;
 
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.View;
+import java.util.concurrent.atomic.AtomicBoolean;
 import android.graphics.Typeface;
 import android.media.AudioManager;
 import android.speech.tts.TextToSpeech;
@@ -11,6 +16,7 @@ import static it.giuseppe.bibbia.Surface.*;
 import static it.giuseppe.bibbia.Speech.*;
 
 final class VoicePicker {
+    static final int IMPORT=540;
     // IDs 0–9 belong to the original voices and are persisted in existing installations.
     private static final int[] DISPLAY={10,11,12,13,0,1,2,3,4,5,6,7,8,9};
     private static final String[] TIMBRE={"Maschile · Profonda","Femminile · Dolce","Maschile · Calda","Femminile · Delicata"};
@@ -28,6 +34,8 @@ final class VoicePicker {
     private TextView details,save;
     private int chosen,style,rate;
     private String preview;
+    private AtomicBoolean importing;
+    private AlertDialog progress;
 
     VoicePicker(Speech speech,boolean restart){
         this.speech=speech;this.restart=restart;
@@ -77,6 +85,8 @@ final class VoicePicker {
         LinearLayout bottom=a.box(true);a.pad(bottom,18,12);
         save=a.chip("",true,this::save);a.put(bottom,save);a.put(panel.root,bottom);
         panel.setOnDismissListener(d->{
+            if(importing!=null)importing.set(true);
+            if(progress!=null)progress.dismiss();
             speech.picker=null;
             if(speech.disposed)return;
             speech.stopAudio();
@@ -111,6 +121,12 @@ final class VoicePicker {
         a.add(banks,a.chip("Narratori · "+DISPLAY.length,builtin,()->bank(true)),0,WRAP,1);
         a.space(banks,7);a.add(banks,a.chip("Android",!builtin,()->bank(false)),0,WRAP,1);
         options.removeAllViews();
+        int saved=speech.prefs.getInt("neural",speech.neural);
+        if(builtin&&!VoicePack.available(saved)){
+            a.put(options,a.txt("Per tornare a "+label(saved)+" importa "+VoicePack.forVoice(saved).filename()+
+                    ". Nel frattempo legge Nicola.",14,a.muted,Typeface.DEFAULT));
+            a.space(options,10);
+        }
         save.setEnabled(builtin||!voices.isEmpty());
         if(!builtin&&voices.isEmpty()){
             String info=speech.loading?"Cerco le voci italiane…":"Nessuna voce Android italiana offline. Puoi usare i narratori inclusi.";
@@ -121,7 +137,8 @@ final class VoicePicker {
             int k=builtin?DISPLAY[i]:i;
             if(builtin&&(i==0||i==2||i==4)){
                 a.space(options,i==0?4:11);
-                a.put(options,a.caps(i==0?"Voci consigliate":i==2?"Altre voci italiane":"Voci classiche"));
+                if(i==0)a.put(options,a.caps("Voci consigliate · incluse"));
+                else group(VoicePack.forVoice(k),k);
                 a.space(options,8);
             }
             boolean selected=chosen==k;
@@ -151,7 +168,91 @@ final class VoicePicker {
             a.add(row,play,48,48,0);
             a.put(options,row);a.space(options,6);
         }
-        save.setText("Usa "+label(chosen)+" · "+STYLES[style]);
+        save.setText(builtin&&!VoicePack.available(chosen)?"Importa per usare "+label(chosen):
+                "Usa "+label(chosen)+" · "+STYLES[style]);
+    }
+
+    private void group(VoicePack pack,int first){
+        a.rule(options);a.space(options,10);
+        boolean installed=pack.installed();
+        LinearLayout row=a.box(false);
+        LinearLayout copy=a.box(true);
+        a.put(copy,a.txt(pack.label,16,a.green,BOLD));
+        a.put(copy,a.txt((installed?"Installato":"Facoltativo")+" · "+pack.space(),14,a.muted,Typeface.DEFAULT));
+        a.add(row,copy,0,WRAP,1);
+        TextView button=a.chip(installed?"Rimuovi":"Importa",false,()->{
+            stop();
+            if(installed)remove(pack);
+            else{
+                int saved=speech.prefs.getInt("neural",speech.neural);
+                int voice=VoicePack.forVoice(chosen)==pack?chosen:VoicePack.forVoice(saved)==pack?saved:first;
+                requestPack(voice);
+            }
+        });
+        button.setContentDescription((installed?"Rimuovi ":"Importa ")+pack.label);
+        a.add(row,button,100,WRAP,0);
+        a.put(options,row);
+    }
+    private void requestPack(int k){
+        VoicePack pack=VoicePack.forVoice(k);
+        new AlertDialog.Builder(a).setTitle(pack.label)
+                .setMessage("Copia "+pack.filename()+" dalla cartella Pacchetti sul telefono. Selezionalo per installare le voci offline ("+
+                        pack.space()+"). Dopo l’importazione puoi eliminare la copia da Download.")
+                .setNegativeButton("Annulla",null).setPositiveButton("Scegli file",(d,w)->{
+                    Intent select=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
+                    try{a.startActivityForResult(select,IMPORT+k);}
+                    catch(android.content.ActivityNotFoundException e){a.toast("Selettore di file non disponibile.");}
+                }).show();
+    }
+    void importFile(int voice,Uri uri){
+        VoicePack pack=VoicePack.forVoice(voice);
+        if(pack==null||importing!=null)return;
+        AtomicBoolean cancel=new AtomicBoolean();
+        importing=cancel;
+        ProgressBar bar=new ProgressBar(a,null,android.R.attr.progressBarStyleHorizontal);
+        a.pad(bar,24,18);
+        progress=new AlertDialog.Builder(a).setTitle("Importazione · "+pack.label)
+                .setView(bar).setNegativeButton("Annulla",(d,w)->cancel.set(true))
+                .setOnCancelListener(d->cancel.set(true)).show();
+        a.worker.execute(()->{
+            String error=null;
+            try{
+                pack.install(speech.app,uri,()->cancel.get()||Thread.currentThread().isInterrupted(),
+                        percent->speech.handler.post(()->bar.setProgress(percent)));
+            }catch(Exception e){
+                error=e instanceof java.io.IOException&&e.getMessage()!=null?e.getMessage():"Impossibile leggere il pacchetto.";
+            }
+            String problem=error;
+            speech.handler.post(()->{
+                if(speech.picker!=this||a.isDestroyed())return;
+                importing=null;progress.dismiss();progress=null;
+                if(pack.installed()){
+                    chosen=voice;
+                    int saved=speech.prefs.getInt("neural",speech.neural);
+                    if(VoicePack.forVoice(saved)==pack){
+                        speech.neural=saved;speech.offset=0;speech.narration.reset();
+                    }
+                    a.toast("Pacchetto importato. Premi Usa per confermare la voce.");
+                }else if(!cancel.get()&&problem!=null)a.toast(problem);
+                draw();
+            });
+        });
+    }
+    private void remove(VoicePack pack){
+        new AlertDialog.Builder(a).setTitle("Rimuovere "+pack.label+"?")
+                .setMessage("Liberi "+pack.space()+". Per riavere queste voci servirà "+pack.filename()+
+                        ". Se stai usando una di queste voci, subentrerà Nicola.")
+                .setNegativeButton("Annulla",null).setPositiveButton("Rimuovi",(d,w)->{
+                    if(!pack.remove()){a.toast("Rimozione non riuscita.");return;}
+                    if(VoicePack.forVoice(speech.neural)==pack){
+                        speech.neural=ItalianVoice.FIRST;speech.offset=0;
+                        speech.prefs.edit().putInt("neural",speech.neural).apply();
+                        speech.narration.reset();
+                    }
+                    speech.narration.unload();
+                    if(VoicePack.forVoice(chosen)==pack)chosen=speech.neural>=0?speech.neural:ItalianVoice.FIRST;
+                    draw();a.toast("Pacchetto rimosso.");
+                }).show();
     }
 
     private String label(int k){
@@ -196,6 +297,7 @@ final class VoicePicker {
     }
     private void save(){
         stop();
+        if(builtin&&!VoicePack.available(chosen)){requestPack(chosen);return;}
         if(!builtin){
             Voice selected=voices.get(chosen);
             if(!speech.apply(selected)){a.toast("Scegli una voce disponibile.");return;}

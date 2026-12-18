@@ -42,6 +42,12 @@ public final class MainActivity extends Surface {
         });
     }
     Verse at(int i){return bible.verses.get(i);}
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request>=VoicePicker.IMPORT&&request<VoicePicker.IMPORT+14&&result==RESULT_OK
+                &&data!=null&&data.getData()!=null&&speech!=null&&speech.picker!=null)
+            speech.picker.importFile(request-VoicePicker.IMPORT,data.getData());
+    }
     int count(){return bible.verses.size();}
     void build(){
         speech=((BibleApp)getApplication()).player(bible);
@@ -460,7 +466,7 @@ public final class MainActivity extends Surface {
         TextView about=txt("La Sacra Bibbia · CEI 2008",21,green,SERIF);put(l,about);space(l,9);
         TextView credits=txt("Versione ufficiale della Conferenza Episcopale Italiana. Fonte del PDF fornito: Preghiamo.org. Diffusione gratuita. Vietata la commercializzazione.\n\nIl testo è stato adattato allo schermo. Per verificare impaginazione, note e varianti, tocca un versetto e apri la pagina originale. I numeri tra parentesi quadre seguiti da un trattino corrispondono ai riferimenti senza testo nell’edizione.\n\nLe note e i segnalibri restano su questo dispositivo.",15,muted,Typeface.DEFAULT);
         credits.setLineSpacing(dp(2),1.12f);put(l,credits);space(l,14);
-        put(l,txt("L’ascolto continua anche a schermo spento. Usa i comandi nella schermata di blocco per mettere in pausa, riprendere o cambiare versetto.\n\nLe 14 voci incluse leggono sul dispositivo, anche senza rete. La sintesi può commettere errori di pronuncia o saltare parole.",15,muted,Typeface.DEFAULT));
+        put(l,txt("L’ascolto continua anche a schermo spento. Usa i comandi nella schermata di blocco per mettere in pausa, riprendere o cambiare versetto.\n\nNicola e Sara sono già disponibili. In Voci e ritmo puoi provare tutte le voci e importare o rimuovere i pacchetti facoltativi. Le voci installate funzionano anche senza rete. La sintesi può sbagliare la pronuncia o saltare parole.",15,muted,Typeface.DEFAULT));
         put(l,option(R.drawable.ic_page,"Licenze delle voci",this::licenses));p.show();
     }
     void licenses(){

@@ -1,10 +1,8 @@
 package it.giuseppe.bibbia;
 
 import ai.onnxruntime.*;
-import android.content.res.*;
 import java.io.*;
 import java.nio.*;
-import java.nio.channels.FileChannel;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.concurrent.CancellationException;
@@ -15,13 +13,11 @@ import java.util.function.BooleanSupplier;
 final class Supertonic implements AutoCloseable {
     private static final int SR=44100, STEPS=8;
     private final OrtEnvironment env=OrtEnvironment.getEnvironment();
-    private final AssetManager assets;
     private final ArrayList<OrtSession> graphs=new ArrayList<>();
     private final IntBuffer index;
     private final FloatBuffer styles;
 
-    Supertonic(AssetManager assets) throws Exception {
-        this.assets=assets;
+    Supertonic() throws Exception {
         index=asset("unicode_indexer.bin").asIntBuffer();
         styles=asset("voice.bin").asFloatBuffer();
         try(OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
@@ -35,11 +31,7 @@ final class Supertonic implements AutoCloseable {
         }catch(Exception e){close();throw e;}
     }
     private ByteBuffer asset(String name)throws IOException{
-        try(AssetFileDescriptor fd=assets.openFd("voci/"+name);
-            FileInputStream stream=new FileInputStream(fd.getFileDescriptor())){
-            return stream.getChannel().map(FileChannel.MapMode.READ_ONLY,fd.getStartOffset(),fd.getLength())
-                    .order(ByteOrder.LITTLE_ENDIAN);
-        }
+        return VoicePack.CLASSIC.open(name);
     }
     public void close(){
         for(OrtSession g:graphs)try{g.close();}catch(OrtException ignored){}

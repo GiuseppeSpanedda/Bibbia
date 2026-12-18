@@ -31,22 +31,37 @@ if len(sys.argv)>1:
         assert apk.testzip() is None
         assert apk.read('assets/verses.tsv')==data
         assert apk.read('assets/Bibbia_CEI_2008.pdf')==src
-        voices=list(Path('source/voci').glob('*'))
-        assert len([p for p in voices if p.suffix=='.wav'])==10
-        assert len([p for p in voices if p.suffix=='.onnx'])==4
-        italian=list(Path('source/italiano').glob('*'))
-        assert {p.stem for p in italian if p.suffix=='.wav'}=={'Nicola','Sara','Giovanni','Anna'}
-        assert len([p for p in italian if p.suffix=='.onnx'])==5
-        assert {p.stem for p in italian if p.suffix=='.bin'}=={'segments','im_nicola','if_sara','anna','giovanni'}
-        for path in voices+italian:
-            name='assets/'+path.relative_to('source').as_posix()
+        names=apk.namelist()
+        assert sum(n.endswith('/libonnxruntime.so') for n in names)==1
+        assert sum(n.startswith('assets/') and n.endswith('.ogg') for n in names)==14
+        assert [n for n in names if n.endswith('.onnx')]==['assets/italiano/model_quantized.onnx']
+        assert {n for n in names if n.endswith('.bin') and n.startswith('assets/')}=={
+            'assets/italiano/'+n+'.bin' for n in ('segments','im_nicola','if_sara')}
+        base=Path('source/light')
+        for path in base.rglob('*'):
+            if not path.is_file():continue
+            name='assets/'+path.relative_to(base).as_posix()
             with apk.open(name) as packed,path.open('rb') as original:
                 while True:
                     chunk=original.read(1048576)
                     assert packed.read(1048576)==chunk
                     if not chunk:break
-            if path.suffix in ('.wav','.onnx','.bin'):
+            if path.suffix in ('.ogg','.onnx','.bin'):
                 assert apk.getinfo(name).compress_type==zipfile.ZIP_STORED
-        for abi in ('arm64-v8a','armeabi-v7a','x86','x86_64'):
-            assert 'lib/'+abi+'/libonnxruntime.so' in apk.namelist()
+        for pack,folder in [('Classiche','voci'),('Giovanni-Anna','italiano')]:
+            metadata=apk.read('assets/'+pack+'.properties').decode('ascii')
+            info=dict(row.split('=') for row in metadata.splitlines())
+            with (Path('Consegna/Pacchetti')/(pack+'.bin')).open('rb') as f:
+                assert f.seek(0,2)==int(info.pop('bytes'))
+                f.seek(0)
+                assert hashlib.file_digest(f,'sha256').hexdigest()==info.pop('sha256')
+                for part,entry in info.items():
+                    pos,size=map(int,entry.split(','))
+                    original=Path('source')/folder/part
+                    assert pos%16384==0 and original.stat().st_size==size
+                    f.seek(pos)
+                    with original.open('rb') as source:
+                        while block:=source.read(1048576):
+                            assert f.read(len(block))==block
+            print('OK - '+pack)
 print('OK - 73 libri, due forme di Ester, 1338 capitoli, 35727 righe incluse le introduzioni.')

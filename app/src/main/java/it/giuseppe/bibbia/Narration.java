@@ -105,7 +105,7 @@ final class Narration {
                         if(italian==null)italian=new ItalianVoice(this::openModel,pocket);
                     }else{
                         if(italian!=null){italian.close();italian=null;}
-                        if(model==null)model=new Supertonic(app.getAssets());
+                        if(model==null)model=new Supertonic();
                     }
                     if(request!=epoch)return;
                     File staging=File.createTempFile("clip",".tmp",cache);
@@ -118,9 +118,13 @@ final class Narration {
                         if(!staging.renameTo(file))throw new IOException("Cache audio");
                     }finally{staging.delete();}
                     File[] clips=cache.listFiles((d,name)->name.endsWith(".wav"));
-                    if(clips!=null&&clips.length>16){
+                    if(clips!=null){
                         Arrays.sort(clips,Comparator.comparingLong(File::lastModified));
-                        for(int j=0;j<clips.length-16;j++)clips[j].delete();
+                        long total=0;
+                        for(int j=clips.length-1;j>=0;j--){
+                            total+=clips[j].length();
+                            if(clips.length-j>16||total>8_000_000L)clips[j].delete();
+                        }
                     }
                 }
                 file.setLastModified(System.currentTimeMillis());
@@ -133,6 +137,8 @@ final class Narration {
         });
     }
     private ByteBuffer openModel(String name)throws IOException{
+        if(!name.equals("segments.bin")&&!name.equals("im_nicola.bin")&&!name.equals("if_sara.bin")
+                &&!name.equals("model_quantized.onnx"))return VoicePack.POCKET.open(name);
         try(AssetFileDescriptor fd=app.getAssets().openFd("italiano/"+name);
             FileInputStream stream=new FileInputStream(fd.getFileDescriptor())){
             return stream.getChannel().map(FileChannel.MapMode.READ_ONLY,fd.getStartOffset(),fd.getLength());
@@ -158,8 +164,8 @@ final class Narration {
     void sample(int k,int rate,int style,Runnable complete){
         stop();
         int request=epoch;
-        String path=k>=ItalianVoice.FIRST?"italiano/"+ItalianVoice.NAMES[k-ItalianVoice.FIRST]+".wav":
-                String.format(Locale.ROOT,"voci/Voce-%02d.wav",k+1);
+        String path=k>=ItalianVoice.FIRST?"italiano/"+ItalianVoice.NAMES[k-ItalianVoice.FIRST]+".ogg":
+                String.format(Locale.ROOT,"voci/Voce-%02d.ogg",k+1);
         try(AssetFileDescriptor fd=app.getAssets().openFd(path)){
             MediaPlayer media=create();
             media.setDataSource(fd);

@@ -32,9 +32,9 @@ final class Speech {
         prefs=app.getSharedPreferences("studio",Context.MODE_PRIVATE);
         style=prefs.getInt("style",prefs.contains("rate")?0:1);
         rate=prefs.getInt("rate",DEFAULT_RATE[style]);
-        // Keep the 1.3 default on upgrades, including readers who never opened the picker.
-        int initial=prefs.contains("voice")?-1:(prefs.getAll().isEmpty()?ItalianVoice.FIRST:4);
+        int initial=prefs.contains("voice")?-1:ItalianVoice.FIRST;
         neural=prefs.getInt("neural",initial);
+        if(!VoicePack.available(neural))neural=ItalianVoice.FIRST;
         if(!prefs.contains("neural"))prefs.edit().putInt("neural",neural).apply();
         narration=new Narration(this);
         audio=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)

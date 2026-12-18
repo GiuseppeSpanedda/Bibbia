@@ -5,6 +5,10 @@ import java.io.IOException;
 
 /** Bible and playback survive window recreation. UI access stays on the main thread. */
 public final class BibleApp extends Application {
+    @Override public void onCreate(){
+        super.onCreate();
+        for(VoicePack pack:VoicePack.values())pack.init(this);
+    }
     private Bible bible;
     Speech speech;
     PlaybackService service;
