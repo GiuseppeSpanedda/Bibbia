@@ -32,7 +32,10 @@ final class Speech {
         prefs=app.getSharedPreferences("studio",Context.MODE_PRIVATE);
         style=prefs.getInt("style",prefs.contains("rate")?0:1);
         rate=prefs.getInt("rate",DEFAULT_RATE[style]);
-        neural=prefs.getInt("neural",prefs.contains("voice")?-1:4);
+        // Keep the 1.3 default on upgrades, including readers who never opened the picker.
+        int initial=prefs.contains("voice")?-1:(prefs.getAll().isEmpty()?ItalianVoice.FIRST:4);
+        neural=prefs.getInt("neural",initial);
+        if(!prefs.contains("neural"))prefs.edit().putInt("neural",neural).apply();
         narration=new Narration(this);
         audio=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -204,7 +207,7 @@ final class Speech {
         app.getSystemService(AudioManager.class).abandonAudioFocusRequest(audio);
     }
     void end(){
-        stopAudio();narration.reset();current=-1;
+        stopAudio();narration.reset();narration.unload();current=-1;
         if(loading){loading=false;if(tts!=null)tts.shutdown();tts=null;}
         if(app.service!=null)app.service.finish();
         if(ui!=null){ui.navigation();ui.refresh();}

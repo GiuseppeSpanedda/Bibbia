@@ -4,6 +4,8 @@ import android.content.res.AssetFileDescriptor;
 import android.media.*;
 import android.util.Log;
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -14,6 +16,7 @@ final class Narration {
     private final ExecutorService queue=Executors.newSingleThreadExecutor();
     private final File cache;
     private Supertonic model;
+    private ItalianVoice italian;
     private MediaPlayer player;
     private boolean clipReady;
     private String pausedFile;
@@ -57,7 +60,7 @@ final class Narration {
                     pausedFile=file.getName();
                     pausedMs=0;
                     s.followWord(n,from);
-                    play(p,s.rate,s.style);
+                    play(p,s.neural,s.rate,s.style);
                     int time=p.getDuration();
                     s.handler.postDelayed(new Runnable(){
                         public void run(){
@@ -94,11 +97,24 @@ final class Narration {
             try{
                 if(!file.exists()){
                     cache.mkdirs();
-                    if(model==null)model=new Supertonic(app.getAssets());
+                    boolean added=voice>=ItalianVoice.FIRST;
+                    if(added){
+                        if(model!=null){model.close();model=null;}
+                        boolean pocket=voice>=ItalianVoice.POCKET;
+                        if(italian!=null&&italian.pocket!=pocket){italian.close();italian=null;}
+                        if(italian==null)italian=new ItalianVoice(this::openModel,pocket);
+                    }else{
+                        if(italian!=null){italian.close();italian=null;}
+                        if(model==null)model=new Supertonic(app.getAssets());
+                    }
                     if(request!=epoch)return;
                     File staging=File.createTempFile("clip",".tmp",cache);
                     try {
-                        model.render(part,voice,staging,()->request!=epoch);
+                        if(added){
+                            float[] samples=italian.render(voice,n,start,()->request!=epoch);
+                            if(request!=epoch)return;
+                            ItalianVoice.wave(staging,samples);
+                        }else model.render(part,voice,staging,()->request!=epoch);
                         if(!staging.renameTo(file))throw new IOException("Cache audio");
                     }finally{staging.delete();}
                     File[] clips=cache.listFiles((d,name)->name.endsWith(".wav"));
@@ -116,6 +132,12 @@ final class Narration {
             }
         });
     }
+    private ByteBuffer openModel(String name)throws IOException{
+        try(AssetFileDescriptor fd=app.getAssets().openFd("italiano/"+name);
+            FileInputStream stream=new FileInputStream(fd.getFileDescriptor())){
+            return stream.getChannel().map(FileChannel.MapMode.READ_ONLY,fd.getStartOffset(),fd.getLength());
+        }
+    }
     private void failed(){
         s.pause();
         s.toast("Sintesi non disponibile. Prova le voci Android in Voci e ritmo.");
@@ -126,21 +148,24 @@ final class Narration {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         return player;
     }
-    private void play(MediaPlayer p,int rate,int style){
+    private void play(MediaPlayer p,int voice,int rate,int style){
         try{
-            p.setPlaybackParams(new PlaybackParams().setSpeed(s.speeds[rate]/.89f).setPitch(Speech.PITCH[style]));
+            float pace=voice>=ItalianVoice.POCKET?(voice==ItalianVoice.POCKET?.87f:.85f):1f;
+            p.setPlaybackParams(new PlaybackParams().setSpeed(s.speeds[rate]*pace/.89f).setPitch(Speech.PITCH[style]));
         }catch(IllegalArgumentException ignored){}
         p.start();
     }
     void sample(int k,int rate,int style,Runnable complete){
         stop();
         int request=epoch;
-        try(AssetFileDescriptor fd=app.getAssets().openFd(String.format(Locale.ROOT,"voci/Voce-%02d.wav",k+1))){
+        String path=k>=ItalianVoice.FIRST?"italiano/"+ItalianVoice.NAMES[k-ItalianVoice.FIRST]+".wav":
+                String.format(Locale.ROOT,"voci/Voce-%02d.wav",k+1);
+        try(AssetFileDescriptor fd=app.getAssets().openFd(path)){
             MediaPlayer media=create();
             media.setDataSource(fd);
             media.setOnCompletionListener(p->{if(request==epoch)complete.run();});
             media.setOnErrorListener((p,x,y)->{if(request==epoch)complete.run();return true;});
-            media.setOnPreparedListener(p->{if(request==epoch)play(p,rate,style);});
+            media.setOnPreparedListener(p->{if(request==epoch)play(p,k,rate,style);});
             media.prepareAsync();
         }catch(Exception e){complete.run();s.toast("Anteprima non disponibile");}
     }
@@ -150,9 +175,15 @@ final class Narration {
         }
     }
     void reset(){pausedMs=0;pausedFile=null;}
+    void unload(){
+        queue.execute(()->{
+            if(model!=null){model.close();model=null;}
+            if(italian!=null){italian.close();italian=null;}
+        });
+    }
     private void closePlayer(){clipReady=false;if(player!=null){player.release();player=null;}}
     void stop(){epoch++;closePlayer();s.buffering(false);}
     void release(){
-        stop();queue.execute(()->{if(model!=null)model.close();});queue.shutdown();
+        stop();unload();queue.shutdown();
     }
 }

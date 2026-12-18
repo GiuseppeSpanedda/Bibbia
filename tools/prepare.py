@@ -69,7 +69,8 @@ def main():
         run("provini")
         for name in samples:
             shutil.copyfile(Path("tmp/provini") / name, VOICE / name)
-    print("Testo, modello, licenze e dieci provini pronti.")
+    run("italian")
+    print("Testo, modelli, licenze e quattordici provini pronti.")
 
 
 if __name__ == "__main__":

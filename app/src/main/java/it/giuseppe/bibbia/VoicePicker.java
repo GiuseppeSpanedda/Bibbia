@@ -11,6 +11,9 @@ import static it.giuseppe.bibbia.Surface.*;
 import static it.giuseppe.bibbia.Speech.*;
 
 final class VoicePicker {
+    // IDs 0–9 belong to the original voices and are persisted in existing installations.
+    private static final int[] DISPLAY={10,11,12,13,0,1,2,3,4,5,6,7,8,9};
+    private static final String[] TIMBRE={"Maschile · Profonda","Femminile · Dolce","Maschile · Calda","Femminile · Delicata"};
     private static final String[] STYLES={"Naturale","Calma","Meditativa"};
     private static final String[] DETAILS={"Tono naturale, senza pause aggiunte.",
             "Tono morbido e pause brevi tra i versetti.",
@@ -37,7 +40,7 @@ final class VoicePicker {
     void bank(boolean local){
         if(speech.loading)return;
         stop();builtin=local;
-        if(builtin){chosen=speech.neural>=0?speech.neural:4;draw();return;}
+        if(builtin){chosen=speech.neural>=0?speech.neural:ItalianVoice.FIRST;draw();return;}
         voices.clear();chosen=0;
         speech.initialize(()->{
             if(speech.picker!=this)return;
@@ -105,29 +108,42 @@ final class VoicePicker {
         String tempo=Float.toString(speech.speeds[rate]).replace(".0","").replace('.',',');
         details.setText(tempo+"×  ·  "+DETAILS[style]);
         banks.removeAllViews();
-        a.add(banks,a.chip("Narratori · 10",builtin,()->bank(true)),0,WRAP,1);
+        a.add(banks,a.chip("Narratori · "+DISPLAY.length,builtin,()->bank(true)),0,WRAP,1);
         a.space(banks,7);a.add(banks,a.chip("Android",!builtin,()->bank(false)),0,WRAP,1);
         options.removeAllViews();
         save.setEnabled(builtin||!voices.isEmpty());
         if(!builtin&&voices.isEmpty()){
-            String info=speech.loading?"Cerco le voci italiane…":"Nessuna voce Android italiana offline. Puoi usare i dieci narratori inclusi.";
+            String info=speech.loading?"Cerco le voci italiane…":"Nessuna voce Android italiana offline. Puoi usare i narratori inclusi.";
             a.put(options,a.center(info,16,a.muted,Typeface.DEFAULT));
             save.setText("Seleziona una voce");return;
         }
-        for(int i=0;i<(builtin?10:voices.size());i++){
-            int k=i;
-            boolean selected=chosen==i;
+        for(int i=0;i<(builtin?DISPLAY.length:voices.size());i++){
+            int k=builtin?DISPLAY[i]:i;
+            if(builtin&&(i==0||i==2||i==4)){
+                a.space(options,i==0?4:11);
+                a.put(options,a.caps(i==0?"Voci consigliate":i==2?"Altre voci italiane":"Voci classiche"));
+                a.space(options,8);
+            }
+            boolean selected=chosen==k;
             boolean listening=selected&&preview!=null;
             LinearLayout row=a.box(false);a.pad(row,10,7);
             row.setBackground(a.shape(selected?a.soft:a.bg,16));
-            String label=builtin?"Voce "+(i+1)+(i<5?"  ·  Femminile":"  ·  Maschile"):"Android "+(i+1);
+            String label=label(k);
+            LinearLayout text=a.box(true);text.setGravity(Gravity.CENTER_VERTICAL);
             TextView name=a.txt(label,18,selected?a.green:a.ink,BOLD);
             name.setCompoundDrawables(selected?a.icon(R.drawable.ic_check,a.green,22):null,null,null,null);
             name.setCompoundDrawablePadding(a.dp(10));
             a.pad(name,6,0);
             name.setSelected(selected);name.setGravity(Gravity.CENTER_VERTICAL);
-            a.action(name,()->{stop();chosen=k;draw();});
-            a.add(row,name,0,48,1);
+            a.put(text,name);
+            if(builtin){
+                String sub=k>=ItalianVoice.FIRST?TIMBRE[k-ItalianVoice.FIRST]:k<5?"Femminile":"Maschile";
+                TextView description=a.txt(sub,14,a.muted,Typeface.DEFAULT);
+                a.pad(description,6,0);a.put(text,description);
+            }
+            text.setMinimumHeight(a.dp(48));text.setSelected(selected);
+            a.action(text,()->{stop();chosen=k;draw();});
+            a.add(row,text,0,WRAP,1);
             ImageView play=a.button(listening?R.drawable.ic_pause:R.drawable.ic_play,
                     (listening?"Ferma anteprima ":"Prova ")+label,selected?a.bg:a.green,
                     ()->{if(listening)stop();else listen(k);});
@@ -135,7 +151,12 @@ final class VoicePicker {
             a.add(row,play,48,48,0);
             a.put(options,row);a.space(options,6);
         }
-        save.setText((builtin?"Usa voce ":"Usa Android ")+(chosen+1)+" · "+STYLES[style]);
+        save.setText("Usa "+label(chosen)+" · "+STYLES[style]);
+    }
+
+    private String label(int k){
+        if(!builtin)return "Android "+(k+1);
+        return k<ItalianVoice.FIRST?"Voce "+(k+1):ItalianVoice.NAMES[k-ItalianVoice.FIRST];
     }
 
     void stop(){
@@ -154,7 +175,7 @@ final class VoicePicker {
     private void listen(int k){
         stop();
         if(!builtin&&!speech.apply(voices.get(k))){a.toast("Voce non disponibile sul dispositivo.");return;}
-        if(a.getSystemService(AudioManager.class).requestAudioFocus(speech.audio)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
+        if(speech.app.getSystemService(AudioManager.class).requestAudioFocus(speech.audio)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
             a.toast("Audio non disponibile. Riprova tra poco.");return;
         }
         chosen=k;

@@ -1,12 +1,12 @@
 # Bibbia CEI 2008 per Android
 
-App personale in italiano, versione 1.3, per Android 8 o successivi. La lettura e le dieci voci narranti incluse funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
+App personale in italiano, versione 1.4, per Android 8 o successivi. La lettura e le 14 voci narranti incluse funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
 
 Il repository pubblico contiene il codice dell’app e gli strumenti di preparazione. Il PDF, il testo estratto, i modelli, gli audio e l’APK restano locali. Per compilare dal repository leggi [Per ricompilare](#per-ricompilare).
 
 ## Installazione
 
-1. Copia **Bibbia-CEI-2008-v1.3.apk** sul telefono, per esempio tramite USB. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
+1. Copia **Bibbia-CEI-2008-v1.4.apk** sul telefono, per esempio tramite USB. Il file pesa circa 774 MB perché include i tre motori di sintesi. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
 2. Se Android lo chiede, consenti a File di installare questa app. Puoi togliere il permesso subito dopo.
 3. Premi **Installa** e poi **Apri**. Il testo e il PDF sono già inclusi.
 4. Per provare l’ascolto premi **Ascolta**. Puoi cambiare narratore dall’icona delle onde sonore o da **Aa → Voci e ritmo**.
@@ -32,19 +32,19 @@ Il repository pubblico contiene il codice dell’app e gli strumenti di preparaz
 
 Durante l’ascolto il servizio audio mantiene attivo il processore a schermo spento. La pausa rilascia questo blocco. Se Android termina l’app, potrai rilanciare l’ascolto dal versetto salvato. Il punto esatto all’interno del versetto è temporaneo.
 
-### Dieci narratori inclusi
+### Quattordici narratori inclusi
 
-1. Apri **Aa → Voci e ritmo → Narratori · 10**. Scorri per vedere le cinque voci femminili e le cinque maschili.
+1. Apri **Aa → Voci e ritmo → Narratori · 14**. In alto trovi le voci consigliate **Nicola** e **Sara**. Sotto puoi provare **Giovanni**, **Anna** e tutte le **Voci classiche** da 1 a 10, comprese le voci 5 e 10 dei provini.
 2. Scegli lo stile **Naturale** (1×), **Calma** (0,9×, tono leggermente più basso e 450 ms di pausa aggiunta tra versetti) oppure **Meditativa** (0,75×, tono più basso e 900 ms di pausa).
 3. Premi il triangolo a destra per confrontare i timbri con i primi due versetti del Salmo 23. Le anteprime sintetiche incluse sono già pronte e hanno una pausa interna fissa. Il testo del lettore viene invece sintetizzato al momento. Può suonare leggermente diverso.
-4. Conferma con **Usa voce**. Chiudendo con la X conservi la scelta precedente. La scelta resta sul telefono. Come punto di partenza ho impostato la voce 5 con stile Calma per le nuove installazioni.
+4. Tocca il nome e conferma con il pulsante in basso, ad esempio **Usa Sara · Calma**. Chiudendo con la X conservi la scelta precedente. Una nuova installazione parte con Nicola in stile Calma. L’aggiornamento mantiene la preferenza già salvata.
 5. Durante la lettura usa l’icona delle onde per cambiare narratore e il numero a sinistra per variare la velocità. La barra sottile sopra i comandi indica che il dispositivo sta preparando l’audio. La prima lettura può richiedere alcuni secondi. I brani lunghi vengono suddivisi e la cache conserva fino a 16 frammenti.
 
-La versione 1.3 suggerisce gli accenti al motore vocale, per esempio “Dàvide”, conserva gli accenti già presenti e privilegia le pause alla punteggiatura. Il testo visualizzato e copiato rimane invariato. Le voci sintetiche possono ancora sbagliare accenti, pronunce o parole. Velocità e consumo energetico dipendono dal dispositivo. Se l’ascolto procede a scatti, prova la scheda **Android**. Sul PC puoi confrontare i timbri aprendo **Ascolta-le-10-voci.html** in un browser anche offline.
+La sintesi usa suggerimenti per gli accenti, per esempio “Dàvide”, e privilegia le pause alla punteggiatura. Il testo visualizzato e copiato rimane invariato. Le voci sintetiche possono ancora sbagliare accenti, pronunce o parole. Il tono può variare rispetto ai provini sul PC. Su telefoni con poca memoria o processori lenti sono possibili attese fra versetti. Se l’ascolto procede a scatti, prova le voci classiche o la scheda **Android**.
 
 ### Voci Android facoltative
 
-La scheda **Android** elenca le voci italiane disponibili localmente nel motore del dispositivo. Per installarle una prima volta può servire la rete. Le dieci voci incluse restano disponibili a prescindere dai pacchetti Android.
+La scheda **Android** elenca le voci italiane disponibili localmente nel motore del dispositivo. Per installarle una prima volta può servire la rete. Le 14 voci incluse restano disponibili a prescindere dai pacchetti Android.
 
 1. Premi **Aa → Voci e ritmo**, scorri fino a **Gestisci le voci Android** e scegli **Apri sintesi vocale**.
 2. Nelle impostazioni del motore tocca l’ingranaggio e cerca **Installa dati vocali**. Seleziona **Italiano (Italia)**, scarica e attendi il completamento. I nomi dei menu possono cambiare secondo il produttore.
@@ -55,7 +55,11 @@ A seconda del motore, la ripresa può ripetere una parola o ricominciare il vers
 
 ### Componenti vocali
 
-I narratori sono generati artificialmente con [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3), nella [versione INT8 di sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Italian/supertonic-3-it.html), tramite ONNX Runtime Android 1.23.2. I modelli sono inclusi senza ulteriori modifiche. L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni dell’allegato A, incorporate nelle condizioni d’uso del modello. Le licenze sono in source/voci e in **Aa → Licenze delle voci**.
+Le voci sono sintetiche. L’app usa ONNX Runtime Android 1.23.2. I crediti e le licenze si trovano in **Aa → Licenze delle voci**.
+
+- **Nicola e Sara** usano [Kokoro 82M di hexgrad](https://huggingface.co/hexgrad/Kokoro-82M), in [formato ONNX INT8](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), Apache 2.0. Il programma di preparazione usa eSpeak NG sul PC per convertire il testo in fonemi italiani.
+- **Giovanni e Anna** usano [Pocket TTS di Kyutai](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) con il [modello italiano a 24 livelli convertito da stephvax](https://huggingface.co/stephvax/pocket-tts-onnx), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I profili predefiniti sono convertiti in FP16. Per l’origine dei campioni, consulta il [catalogo di Kyutai](https://github.com/kyutai-labs/pocket-tts).
+- **Voci 1–10** usano [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3), nella [versione INT8 di sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Italian/supertonic-3-it.html). L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni dell’allegato A.
 
 ## Fonte e criteri editoriali
 
@@ -75,6 +79,8 @@ La trascrizione ricompone le righe per versetto. Intestazioni, piè di pagina, l
 
 - Nella 1.3, sul Pixel virtuale in modalità aereo con Wi-Fi spento, verificati avanzamento a schermo spento con entrambe le sintesi, passaggio a un’altra app, pausa e ripresa dal blocco, cambio del versetto, arresto e riavvio. Il test Java ha verificato la conservazione di lettere e posizioni su 35.727 righe e i limiti di 52.913 segmenti. Provini di pronuncia ascoltati a campione sul PC.
 
+- Nella 1.4 ho verificato la generazione delle quattro nuove voci sulla Genesi e sul Salmo 23, la selezione sul Pixel virtuale, la riproduzione in modalità aereo, la pausa dal blocco e la persistenza della scelta. Aggiornando dalla 1.3 sono rimasti il segnalibro di prova e la voce selezionata.
+
 Nessuna prova su un telefono fisico, nessuna rilettura manuale integrale e nessuna prova di ascolto continuativo dell’intero volume.
 
 ## Per ricompilare
@@ -85,15 +91,17 @@ Il progetto Android nativo Java include il Gradle Wrapper 9.5.0. Configurazione 
 
 Questo passaggio serve solo se parti dal codice pubblico. L’archivio privato dei sorgenti comprende già tutti gli elementi necessari. Usa la tua copia del PDF in `source/Bibbia_CEI_2008.pdf`. Il programma di estrazione dipende dall’impaginazione di questa precisa edizione e controlla che lo SHA-256 sia `d1ce24279cbc0a512a2efcf73e649ffd60fefb14672f92d0601c03dfb4583f0d`. La cartella `source` viene inclusa nell’APK, quindi conservala solo per questi materiali.
 
-Dalla radice del progetto, con Python 3.14 su Windows, esegui questi comandi. Lo script estrae e verifica il testo in locale, scarica ONNX Runtime, il modello e le licenze, verifica gli hash e genera i dieci esempi.
+Dalla radice del progetto, con Python 3.14 su Windows e con java e javac nel PATH, esegui questi comandi. Lo script estrae e verifica il testo in locale, scarica ONNX Runtime, i modelli e le licenze, verifica gli hash e genera i 14 esempi. I passaggi di preparazione richiedono la connessione per il primo download. Il testo non viene inviato ai fornitori delle voci.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install pymupdf==2.2 numpy==2.5.5 onnxruntime==1.32.0
+.\.venv\Scripts\python.exe -m pip install pymupdf==2.2 numpy==2.4.3 onnxruntime==1.32.0 espeakng-loader==0.2.4 tokenizers==0.22.2 safetensors==0.8.0
 .\.venv\Scripts\python.exe tools/prepare.py
 ```
 
 ### Compilazione e verifiche
+
+Se modifichi il testo, il dizionario o i confini dei segmenti in Pronunciation.java, esegui nuovamente `python tools/italian.py` con l’ambiente virtuale attivo. L’indice fonetico locale deve corrispondere al testo e alle posizioni dei segmenti del lettore.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug

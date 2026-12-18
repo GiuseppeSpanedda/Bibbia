@@ -34,9 +34,17 @@ if len(sys.argv)>1:
         voices=list(Path('source/voci').glob('*'))
         assert len([p for p in voices if p.suffix=='.wav'])==10
         assert len([p for p in voices if p.suffix=='.onnx'])==4
-        for path in voices:
-            name='assets/voci/'+path.name
-            assert apk.read(name)==path.read_bytes()
+        italian=list(Path('source/italiano').glob('*'))
+        assert {p.stem for p in italian if p.suffix=='.wav'}=={'Nicola','Sara','Giovanni','Anna'}
+        assert len([p for p in italian if p.suffix=='.onnx'])==5
+        assert {p.stem for p in italian if p.suffix=='.bin'}=={'segments','im_nicola','if_sara','anna','giovanni'}
+        for path in voices+italian:
+            name='assets/'+path.relative_to('source').as_posix()
+            with apk.open(name) as packed,path.open('rb') as original:
+                while True:
+                    chunk=original.read(1048576)
+                    assert packed.read(1048576)==chunk
+                    if not chunk:break
             if path.suffix in ('.wav','.onnx','.bin'):
                 assert apk.getinfo(name).compress_type==zipfile.ZIP_STORED
         for abi in ('arm64-v8a','armeabi-v7a','x86','x86_64'):
