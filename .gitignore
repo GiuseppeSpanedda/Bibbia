@@ -13,6 +13,7 @@ __pycache__/
 *.pem
 *.env
 *.apk
+*.hprof
 *.keystore
 *.jks
 *.zip

@@ -36,7 +36,13 @@ if len(sys.argv)>1:
         base=Path('source/four')
         assert {n for n in names if n.startswith('assets/')} == {
             'assets/'+p.relative_to(base).as_posix() for p in base.rglob('*') if p.is_file()
-        } | {'assets/verses.tsv'}
+        } | {'assets/verses.tsv','assets/letture.txt','assets/libri.txt','assets/rimandi.bin',
+             'assets/LICENSE-Qwen.txt','assets/LICENSE-llama.txt'}
+        abi=next(n.split('/')[1] for n in names if n.endswith('/libonnxruntime.so'))
+        assert ('lib/'+abi+'/libstudy.so' in names)==(abi in ('arm64-v8a','x86_64'))
+        assert not any(n.endswith('.gguf') for n in names)
+        for asset in ('letture.txt','libri.txt','rimandi.bin','LICENSE-Qwen.txt','LICENSE-llama.txt'):
+            assert apk.read('assets/'+asset)==(Path('app/src/main/assets')/asset).read_bytes()
         assert {n for n in names if n.endswith('.ogg')}=={
             'assets/italiano/Nicola.ogg','assets/italiano/Sara.ogg',
             'assets/voci/Voce-05.ogg','assets/voci/Voce-10.ogg'}
@@ -45,7 +51,7 @@ if len(sys.argv)>1:
             *('assets/voci/'+name+'.int8.onnx' for name in
               ('duration_predictor','text_encoder','vector_estimator','vocoder'))}
         assert {n for n in names if n.endswith('.bin') and n.startswith('assets/')}=={
-            'assets/italiano/segments.bin','assets/italiano/im_nicola.bin','assets/italiano/if_sara.bin',
+            'assets/rimandi.bin','assets/italiano/segments.bin','assets/italiano/im_nicola.bin','assets/italiano/if_sara.bin',
             'assets/voci/unicode_indexer.bin','assets/voci/Voce-05.bin','assets/voci/Voce-10.bin'}
         source=Path('source/voci/voice.bin').read_bytes()[48:]
         for num in (5,10):

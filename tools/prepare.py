@@ -45,6 +45,7 @@ def main():
         run("spans")
         run("extract")
     run("verify")
+    run("links")
     for path, url in FILES.items():
         if not verified(path, HASHES[path]):
             print("Download", path, flush=True)

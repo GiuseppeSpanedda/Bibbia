@@ -1,12 +1,12 @@
 # Bibbia CEI 2008 per Android
 
-App personale in italiano, versione 1.6, per Android 8 o successivi. La lettura e le voci installate funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
+App personale in italiano, versione 1.7, per Android 8 o successivi. La lettura e le voci installate funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
 
 Il repository pubblico contiene il codice dell’app e gli strumenti di preparazione. Il PDF, il testo estratto, i modelli, gli audio e l’APK restano locali. Per compilare dal repository leggi [Per ricompilare](#per-ricompilare).
 
 ## Installazione
 
-1. Copia **Bibbia-CEI-2008-v1.6-arm64-v8a.apk** sul telefono, per esempio tramite USB. Il file per ARM64 pesa circa 275,5 MB. Per dispositivi ARM a 32 bit usa la variante armeabi-v7a. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
+1. Copia **Bibbia-CEI-2008-v1.7-arm64-v8a.apk** sul telefono, per esempio tramite USB. Il file per ARM64 pesa circa 278 MB. Per dispositivi ARM a 32 bit usa la variante armeabi-v7a. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
 2. Se Android lo chiede, consenti a File di installare questa app. Puoi togliere il permesso subito dopo.
 3. Premi **Installa** e poi **Apri**. Il testo e il PDF sono già inclusi.
 4. Per provare l’ascolto premi **Ascolta**. Puoi cambiare narratore dall’icona delle onde sonore o da **Aa → Voci e ritmo**.
@@ -21,6 +21,30 @@ Il repository pubblico contiene il codice dell’app e gli strumenti di preparaz
 - Nel PDF, usa le frecce per cambiare pagina e i tasti più e meno per lo zoom. Qui trovi anche note, varianti, titoli e impaginazione della fonte.
 
 **I dati personali restano nell’app sul telefono.** Disinstallare l’app o cancellare i dati elimina diario e preferenze. Non ci sono sincronizzazione, recupero online o esportazione. Per un aggiornamento conserva l’installazione e usa un APK con la stessa firma.
+
+## Assistente per lo studio
+
+Tocca un versetto e scegli **Spiega il versetto · AI**. La guida di base è già inclusa. Mostra il testo CEI, la pagina del PDF, i versetti vicini e una nota sul passo, un tema o una breve introduzione al libro. Le note sono materiale di studio redatto per l’app e non costituiscono un commento ufficiale della CEI. I rimandi «Parole in comune» si basano sulla somiglianza lessicale e non implicano un legame teologico. I 16 riferimenti senza testo mantengono il collegamento al PDF.
+
+### Attivare la chat facoltativa
+
+1. Apri **Configura la chat offline** oppure **Aa → Assistente AI offline**. Il test locale valuta l’architettura, la memoria totale e disponibile, lo spazio libero, i processori e una breve prova di calcolo. La scelta automatica è una stima e può cambiare se ci sono altre app aperte. Se una risposta è lenta, la successiva valutazione può consigliare un modello più leggero. L’app conserva soltanto un indicatore di lentezza per ciascun modello. Si può scegliere manualmente un altro modello compatibile.
+2. Controlla la dimensione e conferma **Scarica**. Usa preferibilmente il Wi-Fi e lascia aperta la schermata. Il download da Hugging Face può essere ripreso se il server supporta le richieste parziali. In alternativa copia il file GGUF indicato dal PC e usa **Usa un file dal dispositivo**. Gli indirizzi esatti sono in **Modelli e licenze**.
+3. Il controllo della dimensione e dell’impronta SHA-256 precede l’attivazione. Un nuovo modello sostituisce il precedente solo dopo la verifica. Per liberare spazio usa **Rimuovi modello** o elimina un download parziale. Le copie in Download restano tue.
+4. Anche in modalità aereo, torna al versetto e scegli una spiegazione semplice, il contesto, un’applicazione pratica o scrivi una domanda. Puoi interrompere la generazione. Il modello vede il passo, una selezione di note e riferimenti locali e parte dello scambio precedente. Non consulta Internet e non legge il diario. Alla chiusura del pannello la conversazione non viene salvata.
+
+| Modello Qwen3 Q4_K_M | File | RAM totale minima rilevata | RAM disponibile oltre la soglia Android |
+| --- | ---: | ---: | ---: |
+| 0.6B | 397 MB | 3.000 MiB | 760 MiB |
+| 1.7B | 1,11 GB | 3.650 MiB | 1.620 MiB |
+| 4B | 2,50 GB | 6.800 MiB | 3.200 MiB |
+| 8B | 5,03 GB | 10.240 MiB | 6.050 MiB |
+
+La chat usa la CPU su ARM64 e x86_64. Le varianti a 32 bit e i dispositivi con risorse insufficienti mantengono la guida locale. L’app lascia un margine di 350 MB su disco per l’installazione. Il permesso Internet è utilizzato per scaricare il modello su richiesta. Il fornitore del file riceve i normali dati di connessione. Nessuna domanda, risposta o nota personale viene trasmessa.
+
+I modelli sono generalisti. L’app fornisce il contesto biblico a ogni domanda. Le risposte possono contenere errori linguistici e interpretativi o citazioni inesatte, soprattutto con il modello più piccolo. Controlla il testo e i rimandi nel PDF. Le quattro voci dell’audiolibro continuano a leggere il testo biblico.
+
+Motore [llama.cpp b6500](https://github.com/ggml-org/llama.cpp/tree/b6500) con licenza MIT. Pesi di Alibaba Cloud Qwen3 in formato GGUF con licenza Apache 2.0, da [Unsloth 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF), [Unsloth 1.7B](https://huggingface.co/unsloth/Qwen3-1.7B-GGUF), [Qwen 4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) e [Qwen 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF). Revisioni e hash sono fissati in StudyModel.java.
 
 ## Ascolto offline
 
@@ -77,6 +101,9 @@ La trascrizione ricompone le righe per versetto. Intestazioni, piè di pagina, l
 
 - Nella 1.6 il Pixel 9 virtuale ha mantenuto Sara e un segnalibro di prova dopo l’aggiornamento dalla 1.5. In modalità aereo con Wi-Fi spento sono stati verificati l’avanzamento della Genesi con tutti e quattro i narratori, la persistenza di Voce 10 dopo il riavvio e i comandi multimediali di pausa e ripresa. Per tutte e quattro le architetture sono stati controllati firma, testo, PDF, profili e anteprime.
 
+- Nella 1.7 sono stati verificati i profili simulati di RAM e spazio disponibile, la corrispondenza delle quattro firme con la 1.6 e la presenza del motore solo nelle varianti a 64 bit. Sul Pixel 9 virtuale sono stati provati l’importazione di Qwen3-0.6B, il download di Qwen3-1.7B, la sostituzione del modello e la generazione in modalità aereo. I modelli da 4B e 8B non sono stati provati in esecuzione.
+- I controlli della guida verificano i libri e i riferimenti. Le note o i temi coprono 19.267 righe, i rimandi lessicali 28.301. Le due categorie si sovrappongono. Le spiegazioni personalizzate vengono generate a richiesta.
+
 Nessuna prova su un telefono fisico, nessuna rilettura manuale integrale e nessuna prova di ascolto continuativo dell’intero volume.
 
 ## Per ricompilare
@@ -97,6 +124,16 @@ python -m venv .venv
 
 Per aggiornare le risorse in source/four dopo una modifica dei modelli, delle anteprime o dell’indice esegui `python tools/packs.py` nell’ambiente virtuale. Gradle genera un APK separato per ciascuna architettura.
 
+### Motore della chat
+
+Usa Android NDK 27.1.12297006 e CMake 3.22.1 installati nell’SDK indicato da ANDROID_HOME. Prima di Gradle, esegui il comando seguente anche dopo ogni modifica al codice C++.
+
+```powershell
+python tools/ai.py
+```
+
+Lo script scarica e verifica i sorgenti di llama.cpp, poi compila le librerie per le due architetture a 64 bit in app/libs/ai. I modelli GGUF restano esterni all’APK.
+
 ### Compilazione e verifiche
 
 Se modifichi il testo, il dizionario o i confini dei segmenti in Pronunciation.java, esegui nuovamente `python tools/italian.py` e poi `python tools/packs.py` con l’ambiente virtuale attivo. L’indice fonetico locale deve corrispondere al testo e alle posizioni dei segmenti del lettore.
@@ -107,6 +144,8 @@ python tools/verify.py app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
 $src = "app/src/main/java/it/giuseppe/bibbia"
 javac -encoding UTF-8 -d tmp/classes "$src/Bible.java" "$src/Pronunciation.java" tools/CheckPronunciation.java
 java -cp tmp/classes it.giuseppe.bibbia.CheckPronunciation
+javac -encoding UTF-8 -d tmp/classes "$src/Bible.java" "$src/Study.java" "$src/StudyModel.java" tools/CheckStudy.java
+java -cp tmp/classes it.giuseppe.bibbia.CheckStudy
 ```
 
 L’APK debug usa una firma diversa e non aggiorna quello personale. Per produrre la release sul PC originale usa `.\gradlew.bat :app:assembleRelease`. La cartella privata **firma-locale** contiene la chiave e la password per firmare gli aggiornamenti. Conservala in una copia protetta separata dai sorgenti. Non condividerla. È esclusa dall’archivio ZIP. Senza questa cartella il progetto può creare una build debug o una release non firmata.

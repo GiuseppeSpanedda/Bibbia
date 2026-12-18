@@ -22,6 +22,14 @@ public final class MainActivity extends Surface {
     LinearLayout dock;
     Reading adapter;
     Speech speech;
+    Study study;
+    StudyPanel studyPanel;
+    ModelPanel models;
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request==ModelPanel.IMPORT&&models!=null&&result==RESULT_OK&&data!=null&&data.getData()!=null)
+            models.importFile(data.getData());
+    }
     ProgressBar preparing;
     int position, size, focus=-1;
     boolean sans;
@@ -238,6 +246,8 @@ public final class MainActivity extends Surface {
         super.onStop();
     }
     @Override protected void onDestroy(){
+        if(models!=null)models.close();
+        if(studyPanel!=null)studyPanel.close();
         generation++;worker.shutdownNow();
         if(speech!=null){
             speech.detach(this);
@@ -388,6 +398,14 @@ public final class MainActivity extends Surface {
         Verse v=at(i);Panel p=new Panel(v.ref());LinearLayout l=p.content();
         TextView quote=txt(v.text,20,ink,SERIF);quote.setLineSpacing(dp(2),1.16f);pad(quote,22,19);
         quote.setTextIsSelectable(true);put(l,quote);
+        if(!v.text.equals("—")){
+            LinearLayout studyRow=box(true);pad(studyRow,20,6);put(l,studyRow);
+            put(studyRow,chip("Spiega il versetto · AI",true,()->{
+                if(studyPanel==null)studyPanel=new StudyPanel(this,i);
+                studyPanel.open();
+            }));
+            space(l,8);
+        }
         if(journal!=null)put(l,option(R.drawable.ic_book,"Leggi nel capitolo",()->{p.dismiss();journal.dismiss();go(i);}));
         rule(l);
         TextView mark=option(R.drawable.ic_mark,"Aggiungi segnalibro",()->{});
@@ -455,6 +473,7 @@ public final class MainActivity extends Surface {
         }
         space(l,22);rule(l);
         put(l,option(R.drawable.ic_voice,"Voci e ritmo",()->{p.dismiss();speech.settings();}));
+        put(l,option(R.drawable.ic_book,"Assistente AI offline",()->new ModelPanel(this).open()));
         put(l,option(R.drawable.ic_page,"Sfoglia il PDF originale",()->new Original(this).open(at(position).page)));
         rule(l);space(l,18);
         TextView about=txt("La Sacra Bibbia · CEI 2008",21,green,SERIF);put(l,about);space(l,9);
