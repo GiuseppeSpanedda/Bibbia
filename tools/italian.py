@@ -45,19 +45,6 @@ def compile_java(*files):
     subprocess.run(["javac", "-encoding", "UTF-8", "-cp", CP, "-d", CLASSES, *files], check=True)
 
 
-def voice_states():
-    from safetensors import safe_open
-    for name in ("giovanni", "anna"):
-        with safe_open(WORK / (name+".safetensors"), framework="numpy") as data, \
-                (OUT / (name+".bin")).open("wb") as out:
-            size = int(data.get_tensor("transformer.layers.0.self_attn/offset")[0])
-            out.write(struct.pack("<I", size))
-            for layer in range(24):
-                cache = data.get_tensor(f"transformer.layers.{layer}.self_attn/cache")
-                assert cache.shape == (2, 1, size, 16, 64)
-                out.write(cache.astype("<f2").tobytes())
-
-
 def phonemizer():
     import espeakng_loader
     lib = espeakng_loader.load_library()
@@ -88,8 +75,6 @@ def phonemizer():
 
 
 def segments():
-    from tokenizers import Tokenizer
-    pocket = Tokenizer.from_file(str(WORK/"tokenizer.json"))
     kokoro = phonemizer()
     compile_java(SRC/"Bible.java", SRC/"Pronunciation.java", "tools/VoiceText.java")
     subprocess.run(["java", "-cp", CP, "it.giuseppe.bibbia.VoiceText"], check=True)
@@ -109,13 +94,9 @@ def segments():
                 t = t.rstrip(" ,;:-—")+"."
             return t[:1].upper()+t[1:]
         ipa = kokoro(clean(hint))
-        # The Italian language model expects ordinary spelling, not a string of IPA symbols.
-        prompt = clean(text).replace("Davide.", "Dàvide.").replace("stanchi e oppressi","stanchi, e oppressi")
-        ids = pocket.encode(prompt).ids
-        if not 1 <= len(ipa) <= 509 or not 1 <= len(ids) <= 200:
-            raise ValueError((num, pos, len(ipa), len(ids)))
-        body += struct.pack("<IHH", int(pos), len(ipa), len(ids))
-        body += ipa + struct.pack(f"<{len(ids)}H", *ids)
+        if not 1 <= len(ipa) <= 509:
+            raise ValueError((num, pos, len(ipa)))
+        body += struct.pack("<IH", int(pos), len(ipa)) + ipa
         count += 1
     assert len(offsets) == 35729
     offsets.append(len(body))
@@ -129,7 +110,6 @@ def main():
     WORK.mkdir(exist_ok=True, parents=True)
     OUT.mkdir(exist_ok=True, parents=True)
     fetch()
-    voice_states()
     segments()
     compile_java(SRC/"ItalianVoice.java", "tools/VoiceDemo.java")
     subprocess.run(["java", "-cp", CP, "it.giuseppe.bibbia.VoiceDemo"], check=True)

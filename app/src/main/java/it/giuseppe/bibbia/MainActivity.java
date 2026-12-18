@@ -42,12 +42,6 @@ public final class MainActivity extends Surface {
         });
     }
     Verse at(int i){return bible.verses.get(i);}
-    @Override protected void onActivityResult(int request,int result,Intent data){
-        super.onActivityResult(request,result,data);
-        if(request>=VoicePicker.IMPORT&&request<VoicePicker.IMPORT+14&&result==RESULT_OK
-                &&data!=null&&data.getData()!=null&&speech!=null&&speech.picker!=null)
-            speech.picker.importFile(request-VoicePicker.IMPORT,data.getData());
-    }
     int count(){return bible.verses.size();}
     void build(){
         speech=((BibleApp)getApplication()).player(bible);
@@ -466,14 +460,14 @@ public final class MainActivity extends Surface {
         TextView about=txt("La Sacra Bibbia · CEI 2008",21,green,SERIF);put(l,about);space(l,9);
         TextView credits=txt("Versione ufficiale della Conferenza Episcopale Italiana. Fonte del PDF fornito: Preghiamo.org. Diffusione gratuita. Vietata la commercializzazione.\n\nIl testo è stato adattato allo schermo. Per verificare impaginazione, note e varianti, tocca un versetto e apri la pagina originale. I numeri tra parentesi quadre seguiti da un trattino corrispondono ai riferimenti senza testo nell’edizione.\n\nLe note e i segnalibri restano su questo dispositivo.",15,muted,Typeface.DEFAULT);
         credits.setLineSpacing(dp(2),1.12f);put(l,credits);space(l,14);
-        put(l,txt("L’ascolto continua anche a schermo spento. Usa i comandi nella schermata di blocco per mettere in pausa, riprendere o cambiare versetto.\n\nNicola e Sara sono già disponibili. In Voci e ritmo puoi provare tutte le voci e importare o rimuovere i pacchetti facoltativi. Le voci installate funzionano anche senza rete. La sintesi può sbagliare la pronuncia o saltare parole.",15,muted,Typeface.DEFAULT));
+        put(l,txt("L’ascolto continua anche a schermo spento. Usa i comandi nella schermata di blocco per mettere in pausa, riprendere o cambiare versetto.\n\nIn Voci e ritmo puoi provare Nicola, Sara, Voce 5 e Voce 10. Tutte e quattro sono incluse e funzionano senza rete. La sintesi può sbagliare la pronuncia o saltare parole.",15,muted,Typeface.DEFAULT));
         put(l,option(R.drawable.ic_page,"Licenze delle voci",this::licenses));p.show();
     }
     void licenses(){
         Panel panel=new Panel("Licenze delle voci");
         LinearLayout l=panel.content();pad(l,20,16);
-        put(l,txt("Nicola e Sara · Kokoro 82M di hexgrad, versione ONNX INT8 di onnx-community. Apache 2.0.\nhttps://huggingface.co/hexgrad/Kokoro-82M\n\nGiovanni e Anna · Pocket TTS di Kyutai, italiano a 24 livelli. Conversione ONNX di stephvax, profili vocali predefiniti convertiti in FP16. CC BY 4.0.\nhttps://huggingface.co/kyutai/pocket-tts-without-voice-cloning\nhttps://huggingface.co/stephvax/pocket-tts-onnx\nhttps://creativecommons.org/licenses/by/4.0/\n\nVoci 1–10 · Supertonic 3 di Supertone. Modello INT8 distribuito da sherpa-onnx. L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni del suo allegato A. Le voci sono generate artificialmente.\n\nONNX Runtime 1.23.2 · Microsoft",16,ink,BOLD));
-        for(String file:new String[]{"italiano/LICENSE-Kokoro","italiano/LICENSE-Pocket","voci/LICENSE-Supertonic","voci/LICENSE-esempio","voci/LICENSE-ORT"}){
+        put(l,txt("Nicola e Sara · Kokoro 82M di hexgrad, versione ONNX INT8 di onnx-community. Apache 2.0.\nhttps://huggingface.co/hexgrad/Kokoro-82M\n\nVoce 5 e Voce 10 · Supertonic 3 di Supertone. Modello INT8 distribuito da sherpa-onnx. L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni del suo allegato A. Le voci sono generate artificialmente.\n\nONNX Runtime 1.23.2 · Microsoft",16,ink,BOLD));
+        for(String file:new String[]{"italiano/LICENSE-Kokoro","voci/LICENSE-Supertonic","voci/LICENSE-esempio","voci/LICENSE-ORT"}){
             try(java.io.BufferedReader in=new java.io.BufferedReader(new java.io.InputStreamReader(
                     getAssets().open(file+".txt"),java.nio.charset.StandardCharsets.UTF_8))){
                 StringBuilder body=new StringBuilder();

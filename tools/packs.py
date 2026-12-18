@@ -1,63 +1,43 @@
-"""Assemble the small APK input and two verified, memory-mappable offline packs."""
+"""Stage just the four offline narrators in the APK asset directory."""
 from pathlib import Path
-import hashlib
 import shutil
+import struct
 import subprocess
 import imageio_ffmpeg
 
 SOURCE = Path("source")
-BASE = SOURCE / "light"
-PACKS = Path("Consegna/Pacchetti")
-BUNDLES = {
-    "Classiche": ["voci/"+graph+".int8.onnx" for graph in
-                  ("duration_predictor", "text_encoder", "vector_estimator", "vocoder")]
-                 + ["voci/unicode_indexer.bin", "voci/voice.bin"],
-    "Giovanni-Anna": ["italiano/"+graph+".onnx" for graph in
-                      ("text_conditioner", "flow_lm_main_int8", "flow_lm_flow", "mimi_decoder")]
-                     + ["italiano/giovanni.bin", "italiano/anna.bin"],
-}
+BASE = SOURCE / "four"
 CORE = ["Bibbia_CEI_2008.pdf", "italiano/segments.bin", "italiano/model_quantized.onnx",
         "italiano/if_sara.bin", "italiano/im_nicola.bin", "italiano/LICENSE-Kokoro.txt",
-        "italiano/LICENSE-Pocket.txt", "voci/LICENSE-Supertonic.txt", "voci/LICENSE-ORT.txt",
-        "voci/LICENSE-esempio.txt"]
+        "voci/LICENSE-Supertonic.txt", "voci/LICENSE-ORT.txt", "voci/LICENSE-esempio.txt",
+        "voci/unicode_indexer.bin"] + ["voci/"+graph+".int8.onnx" for graph in
+        ("duration_predictor", "text_encoder", "vector_estimator", "vocoder")]
 
 
-def pack(name, files):
-    path = PACKS / (name+".bin")
-    digest = hashlib.sha256()
-    rows = []
-    with path.with_suffix(".part").open("wb") as target:
-        for entry in files:
-            src = SOURCE / entry
-            padding = bytes(-target.tell() % 16384)
-            target.write(padding)
-            digest.update(padding)
-            rows.append(f"{src.name}={target.tell()},{src.stat().st_size}")
-            with src.open("rb") as stream:
-                while data := stream.read(1024 * 1024):
-                    target.write(data)
-                    digest.update(data)
-    path.with_suffix(".part").replace(path)
-    rows += [f"bytes={path.stat().st_size}", f"sha256={digest.hexdigest()}"]
-    (BASE / (name+".properties")).write_text("\n".join(rows)+"\n", encoding="ascii", newline="\n")
-    print(path, path.stat().st_size, digest.hexdigest())
+def profiles():
+    # The original contains two float32 tensors, timbre and duration, for ten speakers.
+    data = (SOURCE / "voci/voice.bin").read_bytes()
+    assert struct.unpack_from("<6Q", data) == (10, 50, 256, 10, 8, 16)
+    tone, timing = 50*256*4, 8*16*4
+    assert len(data) == 48 + 10*(tone + timing)
+    for n in (5, 10):
+        start = 48 + (n-1)*tone
+        offset = 48 + 10*tone + (n-1)*timing
+        yield f"voci/Voce-{n:02}.bin", data[start:start+tone] + data[offset:offset+timing]
 
 
 def main():
-    PACKS.mkdir(parents=True, exist_ok=True)
     for entry in CORE:
         (BASE / entry).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / entry, BASE / entry)
-    for name, files in BUNDLES.items():
-        pack(name, files)
+    for entry, data in profiles():
+        (BASE / entry).write_bytes(data)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    previews = [f"voci/Voce-{n:02}" for n in range(1,11)]
-    previews += ["italiano/"+name for name in ("Nicola","Sara","Giovanni","Anna")]
-    for entry in previews:
+    for entry in ("voci/Voce-05", "voci/Voce-10", "italiano/Nicola", "italiano/Sara"):
         subprocess.run([ffmpeg, "-v", "error", "-y", "-i", str(SOURCE/(entry+".wav")),
                         "-ac", "1", "-ar", "24000", "-c:a", "libvorbis", "-q:a", "4",
                         str(BASE/(entry+".ogg"))], check=True)
-    print("14 anteprime incluse nella versione leggera.")
+    print("Quattro voci e relative anteprime incluse.")
 
 
 if __name__ == "__main__":

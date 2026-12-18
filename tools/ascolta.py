@@ -5,14 +5,18 @@ from html import escape
 folder=Path('source/voci')
 Path('Consegna').mkdir(exist_ok=True)
 cards=[]
-for i in range(1,11):
-    path=folder/f'Voce-{i:02d}.wav'
+for i,(path,name,gender) in enumerate([
+    (Path("source/italiano/Nicola.wav"),"Nicola","Maschile"),
+    (Path("source/italiano/Sara.wav"),"Sara","Femminile"),
+    (folder/"Voce-05.wav","Voce 5","Femminile"),
+    (folder/"Voce-10.wav","Voce 10","Maschile"),
+],1):
     with wave.open(str(path),'rb') as f:
-        assert f.getframerate()==44100 and f.getnchannels()==1
+        assert f.getframerate() in (24000,44100) and f.getnchannels()==1
         seconds=round(f.getnframes()/f.getframerate())
     src=base64.b64encode(path.read_bytes()).decode('ascii')
     cards.append(f'''<button onclick="play({i})" id="v{i}" aria-pressed="false"><span class="icon">▶</span>
-      <span>Voce {i}<small>{"Femminile" if i<=5 else "Maschile"} · {seconds} s</small></span></button>
+      <span>{name}<small>{gender} · {seconds} s</small></span></button>
       <audio preload="none" id="s{i}" src="data:audio/wav;base64,{src}" onended="stop()"></audio>''')
 html='''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salmo 23 · Scegli la tua voce</title>
@@ -32,7 +36,7 @@ small{display:block;font:normal 13px system-ui;margin-top:3px}footer{font-size:1
 <blockquote>«{brano}»</blockquote>
 Tocca una voce per ascoltare. Tocca di nuovo per fermarla.</header>
 <section>'''+''.join(cards)+'''</section>
-<footer>Dieci provini sintetici generati localmente con Supertonic 3.<br>Salmo 23,1-2 · CEI 2008 · Preghiamo.org · Uso personale</footer>
+<footer>Quattro provini sintetici generati con Kokoro e Supertonic 3.<br>Salmo 23,1-2 · CEI 2008 · Preghiamo.org · Uso personale</footer>
 <script>
 let current=0
 const el=id=>document.getElementById(id)
@@ -58,4 +62,4 @@ function play(i){
 </script></html>'''
 lines=[r.split('\t')[-1] for r in Path('app/src/main/assets/verses.tsv').read_text(encoding='utf8').splitlines() if r.startswith(('Salmi\t23\t1\t','Salmi\t23\t2\t'))]
 excerpt=lines[0].split('. ',2)[2]+' '+lines[1]
-Path('Consegna/Ascolta-le-10-voci.html').write_text(html.replace('{brano}',escape(excerpt)),encoding='utf8')
+Path('Consegna/Ascolta-le-4-voci.html').write_text(html.replace('{brano}',escape(excerpt)),encoding='utf8')

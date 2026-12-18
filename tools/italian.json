@@ -11,45 +11,13 @@
     "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/im_nicola.bin",
     "bc578e510d52a96d6940d46f12e96d7b3df00905dbea075113226d100e6e1ab0"
   ],
-  "source/italiano/flow_lm_flow.onnx": [
-    "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/6503b4bc2d61eecf377bd272913b1a0b4123eeb4/onnx/italian_24l/flow_lm_flow.onnx",
-    "8b4668cfe0f97801083dd6c3cbf7ede88a95ecfd377ab6f7247c89613f8b875b"
-  ],
-  "source/italiano/flow_lm_main_int8.onnx": [
-    "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/6503b4bc2d61eecf377bd272913b1a0b4123eeb4/onnx/italian_24l/flow_lm_main_int8.onnx",
-    "7ed90dafce36b4d0553dcdf749f30356a67b85418b16e13b3a512400a3a2e2af"
-  ],
-  "source/italiano/mimi_decoder.onnx": [
-    "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/6503b4bc2d61eecf377bd272913b1a0b4123eeb4/onnx/italian_24l/mimi_decoder.onnx",
-    "6b203a81b4150a27e7689d0d7bf9a2a808ae3eabbf8c2a0d9e2ad9afed3041bb"
-  ],
-  "source/italiano/text_conditioner.onnx": [
-    "https://huggingface.co/stephvax/pocket-tts-onnx/resolve/6503b4bc2d61eecf377bd272913b1a0b4123eeb4/onnx/italian_24l/text_conditioner.onnx",
-    "ec34e6160521f8e72b10b820018a1262a9ec78eb8cbf3f87871035936aab5bc6"
-  ],
   "tmp/mobile/kokoro.json": [
     "https://huggingface.co/hexgrad/Kokoro-82M/resolve/f3ff3571791e39611d31c381e3a41a3af07b4987/config.json",
     "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f"
   ],
-  "tmp/mobile/tokenizer.json": [
-    "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/0fc18535ef60b43603130f82832a2b6dbbe6b04b/languages/italian_24l/tokenizer.json",
-    "4bc1c0d4d54f9480183e94c94cfabf74fd89b0912537d4ef607d1982c4a381ec"
-  ],
-  "tmp/mobile/anna.safetensors": [
-    "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/0fc18535ef60b43603130f82832a2b6dbbe6b04b/languages/italian_24l/embeddings/anna.safetensors",
-    "decec1e0627587dbb574ffe8e4ddd50eadeb746fa17c9ee779a44678db0ae47e"
-  ],
-  "tmp/mobile/giovanni.safetensors": [
-    "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/resolve/0fc18535ef60b43603130f82832a2b6dbbe6b04b/languages/italian_24l/embeddings/giovanni.safetensors",
-    "5f393cc6b48c14dfacb7f802a02a72f4f5bb06bc8f07c11efc781b2ef68421ae"
-  ],
   "source/italiano/LICENSE-Kokoro.txt": [
     "https://www.apache.org/licenses/LICENSE-2.0.txt",
     "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-  ],
-  "source/italiano/LICENSE-Pocket.txt": [
-    "https://raw.githubusercontent.com/spdx/license-list-data/main/text/CC-BY-4.0.txt",
-    "d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744"
   ],
   "tmp/mobile/ort-desktop.jar": [
     "https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.23.2/onnxruntime-1.23.2.jar",

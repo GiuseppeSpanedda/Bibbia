@@ -64,14 +64,14 @@ def main():
                     install(wanted.pop(name), bundle.extractfile(entry).read())
         if wanted:
             raise ValueError(f"File mancanti nel modello: {list(wanted)}")
-    samples = [f"Voce-{k:02d}.wav" for k in range(1, 11)]
+    samples = [f"Voce-{k:02d}.wav" for k in (5, 10)]
     if not all((VOICE / name).is_file() for name in samples):
         run("provini")
         for name in samples:
             shutil.copyfile(Path("tmp/provini") / name, VOICE / name)
     run("italian")
     run("packs")
-    print("Testo, modelli, licenze e quattordici provini pronti.")
+    print("Testo, modelli, licenze e quattro provini pronti.")
 
 
 if __name__ == "__main__":

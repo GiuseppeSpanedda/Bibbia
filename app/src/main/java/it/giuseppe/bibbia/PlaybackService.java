@@ -9,7 +9,7 @@ import android.media.session.*;
 import android.os.*;
 import static android.media.session.PlaybackState.*;
 
-/** One media session for both Android TTS and the on-device narrators. */
+/** One media session for all four on-device narrators. */
 public final class PlaybackService extends Service {
     private static final String CHANNEL="audiolibro";
     private static final int NOTICE=23;
@@ -71,7 +71,7 @@ public final class PlaybackService extends Service {
         if(s.picker!=null)return;
         switch(action){
             case PLAY:
-                if(!s.playing&&!s.loading){
+                if(!s.playing){
                     if(!foreground)promote(notification(s));
                     s.resume();
                 }
@@ -94,7 +94,7 @@ public final class PlaybackService extends Service {
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this,icon),name,tap).build();
     }
     private Notification notification(Speech s){
-        boolean running=s.playing||s.loading;
+        boolean running=s.playing;
         return new Notification.Builder(this,CHANNEL)
                 .setSmallIcon(R.drawable.ic_book).setLargeIcon(art).setColor(0xff185747)
                 .setContentTitle(s.at(s.current).ref()).setContentText("La Sacra Bibbia · CEI 2008")
@@ -116,7 +116,7 @@ public final class PlaybackService extends Service {
     void publish(Speech s){
         if(s.current<0||s.current>=s.count()){finish();return;}
         handler.removeCallbacks(demote);
-        boolean running=s.playing||s.loading;
+        boolean running=s.playing;
         if(running){
             // Renew at verse boundaries. A stalled engine cannot hold the device indefinitely.
             cpu.acquire(10*60_000L);

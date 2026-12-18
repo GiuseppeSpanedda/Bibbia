@@ -15,23 +15,20 @@ final class Supertonic implements AutoCloseable {
     private final OrtEnvironment env=OrtEnvironment.getEnvironment();
     private final ArrayList<OrtSession> graphs=new ArrayList<>();
     private final IntBuffer index;
-    private final FloatBuffer styles;
+    private final ItalianVoice.Source source;
 
-    Supertonic() throws Exception {
-        index=asset("unicode_indexer.bin").asIntBuffer();
-        styles=asset("voice.bin").asFloatBuffer();
+    Supertonic(ItalianVoice.Source source) throws Exception {
+        this.source=source;
+        index=source.open("unicode_indexer.bin").order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
         try(OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
             options.setIntraOpNumThreads(3);
             options.setInterOpNumThreads(1);
             options.setMemoryPatternOptimization(false);
             options.setCPUArenaAllocator(false);
             for(String graph:new String[]{"duration_predictor","text_encoder","vector_estimator","vocoder"}){
-                graphs.add(env.createSession(asset(graph+".int8.onnx"),options));
+                graphs.add(env.createSession(source.open(graph+".int8.onnx"),options));
             }
         }catch(Exception e){close();throw e;}
-    }
-    private ByteBuffer asset(String name)throws IOException{
-        return VoicePack.CLASSIC.open(name);
     }
     public void close(){
         for(OrtSession g:graphs)try{g.close();}catch(OrtException ignored){}
@@ -39,9 +36,6 @@ final class Supertonic implements AutoCloseable {
     }
     private OnnxTensor floats(float[] a,long... shape)throws OrtException{
         return OnnxTensor.createTensor(env,FloatBuffer.wrap(a),shape);
-    }
-    private float[] table(int start,int count){
-        float[] a=new float[count];styles.position(start);styles.get(a);return a;
     }
     private float[] ones(int n){
         float[] m=new float[n];Arrays.fill(m,1f);return m;
@@ -69,11 +63,14 @@ final class Supertonic implements AutoCloseable {
     }
     void render(String text,int voice,File target,BooleanSupplier cancelled)throws Exception{
         long[] codes=encode(text);
-        // voice.bin has a 48-byte dimensions header followed by 10 timbre and 10 timing matrices.
+        FloatBuffer profile=source.open(String.format(Locale.ROOT,"Voce-%02d.bin",voice+1))
+                .order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
+        float[] tone=new float[50*256],durationStyle=new float[8*16];
+        profile.get(tone).get(durationStyle);
         try(OnnxTensor tokens=OnnxTensor.createTensor(env,LongBuffer.wrap(codes),new long[]{1,codes.length});
             OnnxTensor mask=floats(ones(codes.length),1,1,codes.length);
-            OnnxTensor timing=floats(table(12+128000+128*voice,128),1,8,16);
-            OnnxTensor timbre=floats(table(12+12800*voice,12800),1,50,256);
+            OnnxTensor timing=floats(durationStyle,1,8,16);
+            OnnxTensor timbre=floats(tone,1,50,256);
             OrtSession.Result duration=run(0,"text_ids",tokens,"text_mask",mask,"style_dp",timing);
             OrtSession.Result features=run(1,"text_ids",tokens,"text_mask",mask,"style_ttl",timbre)){
             float seconds=values(duration)[0]/.89f;

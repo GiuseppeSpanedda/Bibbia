@@ -60,7 +60,7 @@ final class Narration {
                     pausedFile=file.getName();
                     pausedMs=0;
                     s.followWord(n,from);
-                    play(p,s.neural,s.rate,s.style);
+                    play(p,s.rate,s.style);
                     int time=p.getDuration();
                     s.handler.postDelayed(new Runnable(){
                         public void run(){
@@ -100,18 +100,16 @@ final class Narration {
                     boolean added=voice>=ItalianVoice.FIRST;
                     if(added){
                         if(model!=null){model.close();model=null;}
-                        boolean pocket=voice>=ItalianVoice.POCKET;
-                        if(italian!=null&&italian.pocket!=pocket){italian.close();italian=null;}
-                        if(italian==null)italian=new ItalianVoice(this::openModel,pocket);
+                        if(italian==null)italian=new ItalianVoice(name->openModel("italiano/"+name));
                     }else{
                         if(italian!=null){italian.close();italian=null;}
-                        if(model==null)model=new Supertonic();
+                        if(model==null)model=new Supertonic(name->openModel("voci/"+name));
                     }
                     if(request!=epoch)return;
                     File staging=File.createTempFile("clip",".tmp",cache);
                     try {
                         if(added){
-                            float[] samples=italian.render(voice,n,start,()->request!=epoch);
+                            float[] samples=italian.render(voice,n,start);
                             if(request!=epoch)return;
                             ItalianVoice.wave(staging,samples);
                         }else model.render(part,voice,staging,()->request!=epoch);
@@ -137,16 +135,14 @@ final class Narration {
         });
     }
     private ByteBuffer openModel(String name)throws IOException{
-        if(!name.equals("segments.bin")&&!name.equals("im_nicola.bin")&&!name.equals("if_sara.bin")
-                &&!name.equals("model_quantized.onnx"))return VoicePack.POCKET.open(name);
-        try(AssetFileDescriptor fd=app.getAssets().openFd("italiano/"+name);
+        try(AssetFileDescriptor fd=app.getAssets().openFd(name);
             FileInputStream stream=new FileInputStream(fd.getFileDescriptor())){
             return stream.getChannel().map(FileChannel.MapMode.READ_ONLY,fd.getStartOffset(),fd.getLength());
         }
     }
     private void failed(){
         s.pause();
-        s.toast("Sintesi non disponibile. Prova le voci Android in Voci e ritmo.");
+        s.toast("Sintesi non disponibile. Prova un’altra voce in Voci e ritmo.");
     }
     private MediaPlayer create(){
         closePlayer();player=new MediaPlayer();
@@ -154,10 +150,9 @@ final class Narration {
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         return player;
     }
-    private void play(MediaPlayer p,int voice,int rate,int style){
+    private void play(MediaPlayer p,int rate,int style){
         try{
-            float pace=voice>=ItalianVoice.POCKET?(voice==ItalianVoice.POCKET?.87f:.85f):1f;
-            p.setPlaybackParams(new PlaybackParams().setSpeed(s.speeds[rate]*pace/.89f).setPitch(Speech.PITCH[style]));
+            p.setPlaybackParams(new PlaybackParams().setSpeed(s.speeds[rate]/.89f).setPitch(Speech.PITCH[style]));
         }catch(IllegalArgumentException ignored){}
         p.start();
     }
@@ -171,7 +166,7 @@ final class Narration {
             media.setDataSource(fd);
             media.setOnCompletionListener(p->{if(request==epoch)complete.run();});
             media.setOnErrorListener((p,x,y)->{if(request==epoch)complete.run();return true;});
-            media.setOnPreparedListener(p->{if(request==epoch)play(p,k,rate,style);});
+            media.setOnPreparedListener(p->{if(request==epoch)play(p,rate,style);});
             media.prepareAsync();
         }catch(Exception e){complete.run();s.toast("Anteprima non disponibile");}
     }

@@ -7,7 +7,13 @@ import java.io.IOException;
 public final class BibleApp extends Application {
     @Override public void onCreate(){
         super.onCreate();
-        for(VoicePack pack:VoicePack.values())pack.init(this);
+        // Only private cache copies imported by v1.5. Files in Downloads belong to the user.
+        for(String name:new String[]{"Classiche","Giovanni-Anna"}){
+            for(String suffix:new String[]{".bin",".part"}){
+                java.io.File copy=new java.io.File(getNoBackupFilesDir(),name+suffix);
+                if(copy.exists())copy.delete();
+            }
+        }
     }
     private Bible bible;
     Speech speech;

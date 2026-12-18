@@ -1,12 +1,12 @@
 # Bibbia CEI 2008 per Android
 
-App personale in italiano, versione 1.5, per Android 8 o successivi. La lettura e le voci installate funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
+App personale in italiano, versione 1.6, per Android 8 o successivi. La lettura e le voci installate funzionano senza account e senza connessione. L’ascolto prosegue anche con lo schermo spento.
 
 Il repository pubblico contiene il codice dell’app e gli strumenti di preparazione. Il PDF, il testo estratto, i modelli, gli audio e l’APK restano locali. Per compilare dal repository leggi [Per ricompilare](#per-ricompilare).
 
 ## Installazione
 
-1. Copia **Bibbia-CEI-2008-v1.5-arm64-v8a.apk** sul telefono, per esempio tramite USB. Il file per ARM64 pesa circa 134 MB. Per dispositivi ARM a 32 bit usa la variante armeabi-v7a. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
+1. Copia **Bibbia-CEI-2008-v1.6-arm64-v8a.apk** sul telefono, per esempio tramite USB. Il file per ARM64 pesa circa 275,5 MB. Per dispositivi ARM a 32 bit usa la variante armeabi-v7a. Aprilo dall’app File. Se hai già l’app, scegli **Aggiorna** senza disinstallare la versione precedente.
 2. Se Android lo chiede, consenti a File di installare questa app. Puoi togliere il permesso subito dopo.
 3. Premi **Installa** e poi **Apri**. Il testo e il PDF sono già inclusi.
 4. Per provare l’ascolto premi **Ascolta**. Puoi cambiare narratore dall’icona delle onde sonore o da **Aa → Voci e ritmo**.
@@ -32,45 +32,28 @@ Il repository pubblico contiene il codice dell’app e gli strumenti di preparaz
 
 Durante l’ascolto il servizio audio mantiene attivo il processore a schermo spento. La pausa rilascia questo blocco. Se Android termina l’app, potrai rilanciare l’ascolto dal versetto salvato. Il punto esatto all’interno del versetto è temporaneo.
 
-### Due narratori inclusi e dodici facoltativi
+### Quattro voci incluse
 
-Nicola e Sara sono già installati. Puoi provare tutte le altre voci senza installare nulla. I modelli opzionali sono nei due file della cartella **Consegna/Pacchetti** sul PC.
+**Nicola** e **Sara** sono le voci consigliate. **Voce 5** (femminile) e **Voce 10** (maschile) corrispondono ai provini originali. Tutte e quattro sono pronte anche al primo avvio in modalità aereo. Non servono file da importare.
 
-- **Classiche.bin** occupa 145 MB e comprende le voci da 1 a 10.
-- **Giovanni-Anna.bin** occupa 424 MB e comprende Giovanni e Anna.
-
-Copia solo il file che ti interessa in Download sul telefono. In **Aa → Voci e ritmo** premi **Importa** accanto al gruppo, poi **Scegli file**. Seleziona il file .bin. L’app ne verifica dimensioni e impronta SHA-256 prima di installarlo. Al termine conferma la voce desiderata. Per risparmiare spazio puoi cancellare la copia in Download dopo l’importazione, conservando il file sul PC.
-
-Con **Rimuovi** puoi liberare lo spazio utilizzato dal gruppo. Se manca il pacchetto della voce usata prima dell’aggiornamento, l’app legge con Nicola fino all’importazione o alla scelta di un’altra voce.
+L’aggiornamento mantiene la voce scelta se è tra le quattro incluse, altrimenti imposta Nicola. Al primo avvio l’app elimina dalla propria memoria privata le copie dei vecchi pacchetti vocali. Eventuali file in Download restano al loro posto.
 
 ### Scegliere una voce
 
-1. Apri **Aa → Voci e ritmo → Narratori · 14**. In alto trovi le voci consigliate **Nicola** e **Sara**. Sotto puoi provare **Giovanni**, **Anna** e tutte le **Voci classiche** da 1 a 10, comprese le voci 5 e 10 dei provini.
+1. Apri **Aa → Voci e ritmo**.
 2. Scegli lo stile **Naturale** (1×), **Calma** (0,9×, tono leggermente più basso e 450 ms di pausa aggiunta tra versetti) oppure **Meditativa** (0,75×, tono più basso e 900 ms di pausa).
 3. Premi il triangolo a destra per confrontare i timbri con i primi due versetti del Salmo 23. Le anteprime sintetiche incluse sono già pronte e hanno una pausa interna fissa. Il testo del lettore viene invece sintetizzato al momento. Può suonare leggermente diverso.
 4. Tocca il nome e conferma con il pulsante in basso, ad esempio **Usa Sara · Calma**. Chiudendo con la X conservi la scelta precedente. Una nuova installazione parte con Nicola in stile Calma. La voce scelta viene salvata.
 5. Durante la lettura usa l’icona delle onde per cambiare narratore e il numero a sinistra per variare la velocità. La barra sottile sopra i comandi indica che il dispositivo sta preparando l’audio. La prima lettura può richiedere alcuni secondi. I brani lunghi vengono suddivisi e la cache conserva fino a 16 frammenti per un massimo di 8 MB.
 
-La sintesi usa suggerimenti per gli accenti, per esempio “Dàvide”, e privilegia le pause alla punteggiatura. Il testo visualizzato e copiato rimane invariato. Le voci sintetiche possono ancora sbagliare accenti, pronunce o parole. Il tono può variare rispetto ai provini sul PC. Su telefoni con poca memoria o processori lenti sono possibili attese fra versetti. Se l’ascolto procede a scatti, prova le voci classiche o la scheda **Android**.
-
-### Voci Android facoltative
-
-La scheda **Android** elenca le voci italiane disponibili localmente nel motore del dispositivo. Per installarle una prima volta può servire la rete. Le voci installate restano disponibili a prescindere dai pacchetti Android.
-
-1. Premi **Aa → Voci e ritmo**, scorri fino a **Gestisci le voci Android** e scegli **Apri sintesi vocale**.
-2. Nelle impostazioni del motore tocca l’ingranaggio e cerca **Installa dati vocali**. Seleziona **Italiano (Italia)**, scarica e attendi il completamento. I nomi dei menu possono cambiare secondo il produttore.
-3. Torna nella Bibbia. Attiva la modalità aereo e spegni il Wi-Fi per provare **Ascolta**. Per partire da un versetto preciso toccalo e scegli **Ascolta da qui**.
-4. Il lettore evidenzia il versetto corrente. I pulsanti permettono di mettere in pausa, riprendere, cambiare velocità, passare al versetto successivo o precedente e chiudere con la X.
-
-A seconda del motore, la ripresa può ripetere una parola o ricominciare il versetto. L’app non usa voci che dichiarano di aver bisogno della rete.
+La sintesi usa suggerimenti per gli accenti, per esempio “Dàvide”, e privilegia le pause alla punteggiatura. Il testo visualizzato e copiato rimane invariato. Le voci sintetiche possono ancora sbagliare accenti, pronunce o parole. Il tono può variare rispetto ai provini sul PC. Su telefoni con poca memoria o processori lenti sono possibili attese fra versetti.
 
 ### Componenti vocali
 
 Le voci sono sintetiche. L’app usa ONNX Runtime Android 1.23.2. I crediti e le licenze si trovano in **Aa → Licenze delle voci**.
 
 - **Nicola e Sara** usano [Kokoro 82M di hexgrad](https://huggingface.co/hexgrad/Kokoro-82M), in [formato ONNX INT8](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), Apache 2.0. Il programma di preparazione usa eSpeak NG sul PC per convertire il testo in fonemi italiani.
-- **Giovanni e Anna** usano [Pocket TTS di Kyutai](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) con il [modello italiano a 24 livelli convertito da stephvax](https://huggingface.co/stephvax/pocket-tts-onnx), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I profili predefiniti sono convertiti in FP16. Per l’origine dei campioni, consulta il [catalogo di Kyutai](https://github.com/kyutai-labs/pocket-tts).
-- **Voci 1–10** usano [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3), nella [versione INT8 di sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Italian/supertonic-3-it.html). L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni dell’allegato A.
+- **Voce 5 e Voce 10** usano [Supertonic 3 di Supertone](https://huggingface.co/Supertone/supertonic-3), nella [versione INT8 di sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/tts/all/Italian/supertonic-3-it.html). L’uso del modello è soggetto alla licenza Open RAIL-M e alle restrizioni dell’allegato A.
 
 ## Fonte e criteri editoriali
 
@@ -92,6 +75,8 @@ La trascrizione ricompone le righe per versetto. Intestazioni, piè di pagina, l
 
 - Nella 1.4 ho verificato la generazione delle quattro nuove voci sulla Genesi e sul Salmo 23, la selezione sul Pixel virtuale, la riproduzione in modalità aereo, la pausa dal blocco e la persistenza della scelta. Aggiornando dalla 1.3 sono rimasti il segnalibro di prova e la voce selezionata.
 
+- Nella 1.6 il Pixel 9 virtuale ha mantenuto Sara e un segnalibro di prova dopo l’aggiornamento dalla 1.5. In modalità aereo con Wi-Fi spento sono stati verificati l’avanzamento della Genesi con tutti e quattro i narratori, la persistenza di Voce 10 dopo il riavvio e i comandi multimediali di pausa e ripresa. Per tutte e quattro le architetture sono stati controllati firma, testo, PDF, profili e anteprime.
+
 Nessuna prova su un telefono fisico, nessuna rilettura manuale integrale e nessuna prova di ascolto continuativo dell’intero volume.
 
 ## Per ricompilare
@@ -100,21 +85,21 @@ Il progetto Android nativo Java include il Gradle Wrapper 9.5.0. Configurazione 
 
 ### Preparare un clone del repository
 
-Questo passaggio serve solo se parti dal codice pubblico. L’archivio privato dei sorgenti comprende già tutti gli elementi necessari. Usa la tua copia del PDF in `source/Bibbia_CEI_2008.pdf`. Il programma di estrazione dipende dall’impaginazione di questa precisa edizione e controlla che lo SHA-256 sia `d1ce24279cbc0a512a2efcf73e649ffd60fefb14672f92d0601c03dfb4583f0d`. La cartella `source/light` contiene le risorse della versione leggera.
+Questo passaggio serve solo se parti dal codice pubblico. L’archivio privato dei sorgenti comprende già tutti gli elementi necessari. Usa la tua copia del PDF in `source/Bibbia_CEI_2008.pdf`. Il programma di estrazione dipende dall’impaginazione di questa precisa edizione e controlla che lo SHA-256 sia `d1ce24279cbc0a512a2efcf73e649ffd60fefb14672f92d0601c03dfb4583f0d`. La cartella `source/four` contiene le risorse della versione con quattro voci.
 
-Dalla radice del progetto, con Python 3.14 su Windows e con java e javac nel PATH, esegui questi comandi. Lo script estrae e verifica il testo in locale, scarica ONNX Runtime, i modelli e le licenze, verifica gli hash e genera i 14 esempi. I passaggi di preparazione richiedono la connessione per il primo download. Il testo non viene inviato ai fornitori delle voci.
+Dalla radice del progetto, con Python 3.14 su Windows e con java e javac nel PATH, esegui questi comandi. Lo script estrae e verifica il testo in locale, scarica ONNX Runtime, i modelli e le licenze, verifica gli hash e genera i quattro esempi. I passaggi di preparazione richiedono la connessione per il primo download. Il testo non viene inviato ai fornitori delle voci.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install pymupdf==2.2 numpy==2.4.3 onnxruntime==1.32.0 espeakng-loader==0.2.4 tokenizers==0.22.2 safetensors==0.8.0 imageio-ffmpeg==0.8.2
+.\.venv\Scripts\python.exe -m pip install pymupdf==2.2 numpy==2.4.3 onnxruntime==1.32.0 espeakng-loader==0.2.4 imageio-ffmpeg==0.8.2
 .\.venv\Scripts\python.exe tools/prepare.py
 ```
 
-Lo script prepara anche i pacchetti facoltativi in Consegna/Pacchetti. Per rigenerarli insieme a source/light dopo una modifica dei modelli, delle anteprime o dell’indice esegui `python tools/packs.py` nell’ambiente virtuale. Gradle genera un APK separato per ciascuna architettura.
+Per aggiornare le risorse in source/four dopo una modifica dei modelli, delle anteprime o dell’indice esegui `python tools/packs.py` nell’ambiente virtuale. Gradle genera un APK separato per ciascuna architettura.
 
 ### Compilazione e verifiche
 
-Se modifichi il testo, il dizionario o i confini dei segmenti in Pronunciation.java, esegui nuovamente `python tools/italian.py` con l’ambiente virtuale attivo. L’indice fonetico locale deve corrispondere al testo e alle posizioni dei segmenti del lettore.
+Se modifichi il testo, il dizionario o i confini dei segmenti in Pronunciation.java, esegui nuovamente `python tools/italian.py` e poi `python tools/packs.py` con l’ambiente virtuale attivo. L’indice fonetico locale deve corrispondere al testo e alle posizioni dei segmenti del lettore.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug

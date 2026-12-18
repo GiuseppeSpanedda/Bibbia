@@ -9,14 +9,14 @@ android {
         applicationId 'it.giuseppe.bibbia'
         minSdk 26
         targetSdk 36
-        versionCode 6
-        versionName '1.5'
+        versionCode 7
+        versionName '1.6'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    sourceSets.main.assets.srcDir '../source/light'
+    sourceSets.main.assets.srcDir '../source/four'
     androidResources.noCompress += ['onnx','bin','ogg']
     splits {
         abi {

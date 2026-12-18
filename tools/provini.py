@@ -37,7 +37,7 @@ def synth(text,k,speed=.89,steps=9):
     return vocoder.run(None,dict(latent=latent))[0].reshape(-1)[:round(seconds*sr)]
 lines=[r.split('\t')[-1] for r in Path('app/src/main/assets/verses.tsv').read_text(encoding='utf8').splitlines() if r.startswith(('Salmi\t23\t1\t','Salmi\t23\t2\t'))]
 lines[0]=lines[0].split('. ',2)[2]
-for k in range(10):
+for k in (4,9):
     audio=np.concatenate([synth(lines[0],k),np.zeros(round(sr*.55)),synth(lines[1],k)])
     peak=np.max(abs(audio))
     assert np.isfinite(peak) and peak>.01

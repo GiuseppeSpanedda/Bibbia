@@ -33,11 +33,25 @@ if len(sys.argv)>1:
         assert apk.read('assets/Bibbia_CEI_2008.pdf')==src
         names=apk.namelist()
         assert sum(n.endswith('/libonnxruntime.so') for n in names)==1
-        assert sum(n.startswith('assets/') and n.endswith('.ogg') for n in names)==14
-        assert [n for n in names if n.endswith('.onnx')]==['assets/italiano/model_quantized.onnx']
+        base=Path('source/four')
+        assert {n for n in names if n.startswith('assets/')} == {
+            'assets/'+p.relative_to(base).as_posix() for p in base.rglob('*') if p.is_file()
+        } | {'assets/verses.tsv'}
+        assert {n for n in names if n.endswith('.ogg')}=={
+            'assets/italiano/Nicola.ogg','assets/italiano/Sara.ogg',
+            'assets/voci/Voce-05.ogg','assets/voci/Voce-10.ogg'}
+        assert {n for n in names if n.endswith('.onnx')}=={
+            'assets/italiano/model_quantized.onnx',
+            *('assets/voci/'+name+'.int8.onnx' for name in
+              ('duration_predictor','text_encoder','vector_estimator','vocoder'))}
         assert {n for n in names if n.endswith('.bin') and n.startswith('assets/')}=={
-            'assets/italiano/'+n+'.bin' for n in ('segments','im_nicola','if_sara')}
-        base=Path('source/light')
+            'assets/italiano/segments.bin','assets/italiano/im_nicola.bin','assets/italiano/if_sara.bin',
+            'assets/voci/unicode_indexer.bin','assets/voci/Voce-05.bin','assets/voci/Voce-10.bin'}
+        source=Path('source/voci/voice.bin').read_bytes()[48:]
+        for num in (5,10):
+            profile=apk.read(f'assets/voci/Voce-{num:02}.bin')
+            assert profile[:51200]==source[(num-1)*51200:num*51200]
+            assert profile[51200:]==source[512000+(num-1)*512:512000+num*512]
         for path in base.rglob('*'):
             if not path.is_file():continue
             name='assets/'+path.relative_to(base).as_posix()
@@ -48,20 +62,5 @@ if len(sys.argv)>1:
                     if not chunk:break
             if path.suffix in ('.ogg','.onnx','.bin'):
                 assert apk.getinfo(name).compress_type==zipfile.ZIP_STORED
-        for pack,folder in [('Classiche','voci'),('Giovanni-Anna','italiano')]:
-            metadata=apk.read('assets/'+pack+'.properties').decode('ascii')
-            info=dict(row.split('=') for row in metadata.splitlines())
-            with (Path('Consegna/Pacchetti')/(pack+'.bin')).open('rb') as f:
-                assert f.seek(0,2)==int(info.pop('bytes'))
-                f.seek(0)
-                assert hashlib.file_digest(f,'sha256').hexdigest()==info.pop('sha256')
-                for part,entry in info.items():
-                    pos,size=map(int,entry.split(','))
-                    original=Path('source')/folder/part
-                    assert pos%16384==0 and original.stat().st_size==size
-                    f.seek(pos)
-                    with original.open('rb') as source:
-                        while block:=source.read(1048576):
-                            assert f.read(len(block))==block
-            print('OK - '+pack)
+        print('OK - Nicola, Sara, Voce 5 e Voce 10 incluse.')
 print('OK - 73 libri, due forme di Ester, 1338 capitoli, 35727 righe incluse le introduzioni.')
